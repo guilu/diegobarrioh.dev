@@ -1290,22 +1290,39 @@ main.container .section > h2 {
      fits the first phone screen. */
   .hero-photo {
     position: relative;
-    width: 150%;
-    height: 230px;
-    margin: -28px 0 -8px -25%;
-    object-position: 50% 22%;
+    width: 190%;
+    height: 290px;
+    margin: -24px 0 -8px -45%;
+    object-position: 50% 20%;
   }
 
   .hero-inner {
-    padding: 0 0 48px;
+    padding: 0 0 44px;
   }
 
+  /* On a phone the hero reads as one centred column: smaller type, so the
+     photo keeps its weight, and a justified lead. */
   .hero-copy {
     gap: 16px;
+    text-align: center;
   }
 
-  .hero-status {
+  .hero-status,
+  .hero-actions {
     justify-content: center;
+  }
+
+  .hero h1 {
+    font-size: clamp(30px, 8.4vw, 36px);
+    line-height: 1.05;
+    letter-spacing: -0.04em;
+  }
+
+  .hero-lead {
+    font-size: 16px;
+    text-align: justify;
+    hyphens: auto;
+    -webkit-hyphens: auto;
   }
 
   .hero-loc {
