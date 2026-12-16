@@ -147,7 +147,7 @@ Node's built-in runner (`node --test`), 14 tests across 3 files. They cover the 
 
 ## 🚚 Deployment
 
-No Docker and no CI. `deploy.sh` does the whole job:
+No Docker and no CI. `deploy.sh` only runs from a clean `main` in sync with `origin/main`, and does the whole job:
 
 1. `npm run build`
 2. `rsync` of `dist/` to a staging path on the Raspberry Pi (`pi@red.local`)
