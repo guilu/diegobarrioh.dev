@@ -155,6 +155,31 @@ const langOptions: { code: Locale; label: string }[] = [
       });
     });
 
+    // The nav is sticky. It takes a surface once the page scrolls, and on the
+    // home page it keeps the band colours only while the hero is under it.
+    // The script runs before the hero is parsed, so it is looked up on use.
+    const onBand = nav.classList.contains("nav--band");
+    let ticking = false;
+    const syncSurface = () => {
+      ticking = false;
+      nav.classList.toggle("is-scrolled", window.scrollY > 4);
+      const hero = onBand && document.querySelector(".hero");
+      if (hero) {
+        nav.classList.toggle("nav--band", hero.getBoundingClientRect().bottom > nav.offsetHeight);
+      }
+    };
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(syncSurface);
+        }
+      },
+      { passive: true }
+    );
+    syncSurface();
+
     window.addEventListener("resize", () => {
       if (window.innerWidth > 820) {
         setExpanded(false);
