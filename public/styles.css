@@ -468,17 +468,18 @@ button.opt:hover {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: var(--band-mute);
+  color: var(--band-accent);
   font-size: 15px;
   font-weight: 500;
 }
 
+/* The status reads in the accent colour; no dot. */
 .status-dot {
-  width: 8px;
-  height: 8px;
-  flex: none;
-  border-radius: 50%;
-  background: var(--band-accent);
+  display: none;
+}
+
+.hero-loc {
+  color: var(--band-mute);
 }
 
 .hero h1 {
@@ -1292,7 +1293,7 @@ main.container .section > h2 {
     position: relative;
     width: 190%;
     height: 290px;
-    margin: -24px 0 -8px -45%;
+    margin: -64px 0 4px -45%;
     object-position: 50% 20%;
   }
 
