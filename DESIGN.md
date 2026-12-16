@@ -1,68 +1,67 @@
-# Sistema de Diseño y Estética Visual — Diego Barrio H.
+# Sistema de diseño — Diego Barrio H.
 
-Especificación detallada de la identidad visual, tokens de CSS, componentes interactivos y principios de maquetación del sitio web personal.
-
----
-
-## Ficha Resumida (Design Tokens)
-
-| Categoría | Propiedad | Tema Oscuro (Defecto) | Tema Claro |
-| :--- | :--- | :--- | :--- |
-| **Paleta Base** | Fondo (`--bg`) | `#06101a` (Azul profundo nocturno) | `#f4f9ff` (Azul glaciar claro) |
-| | Superficie (`--surface`) | `#101f2e` (Azul marino medio) | `#ffffff` (Blanco puro) |
-| | Texto Principal (`--text`) | `#e8f2ff` (Azul suave polar) | `#102335` (Azul marino oscuro) |
-| **Identidad** | Color Marca (`--brand`) | `#7000ff` (Púrpura eléctrico) | `#7000ff` (Púrpura eléctrico) |
-| | Brillo Marca (`--brand-glow`) | `rgba(112, 0, 255, 0.26)` | `rgba(112, 0, 255, 0.18)` |
-| **Bordes/Sombras**| Radio Grande (`--radius-lg`) | `26px` (Paneles contenedores) | `26px` |
-| | Radio Medio (`--radius-md`) | `18px` (Tarjetas internas) | `18px` |
-| | Sombras (`--shadow-soft`) | `0 18px 48px rgba(4, 12, 20, 0.34)` | `0 12px 30px rgba(70, 107, 142, 0.12)` |
+Minimalista, cálido y sobrio: papel y tinta, un solo acento, listas separadas por líneas finas en lugar de tarjetas. Sin brillos, sin degradados, sin etiquetas en monoespaciada. Todo vive en `public/styles.css`.
 
 ---
 
-## Principios y Estructura Visual
+## Tokens
 
-El diseño está optimizado para transmitir rigor técnico y modernidad, utilizando principios de diseño UI premium:
+| Token | Claro | Oscuro | Uso |
+|---|---|---|---|
+| `--bg` | `#f6efe5` | `#1b1816` | Fondo de página |
+| `--ink` | `#211d1a` | `#f6efe5` | Titulares y texto fuerte |
+| `--ink-2` | `#3d3732` | `#d9d0c4` | Texto de cuerpo |
+| `--mute` | `#6e655c` | `#a0968a` | Metadatos, fechas, stack |
+| `--line` | `#ddd2c3` | `#36312c` | Líneas finas (1px) |
+| `--soft` | `#ebe1d3` | `#2a2622` | Botón secundario, toggles |
+| `--accent` | `#2f49c9` | `#9aa8ff` | Acento: punto de estado, flechas, "Actual", la D del logo |
 
-### 1. Tipografía Cohesiva
-* **Títulos y Texto:** Se utiliza **"Space Grotesk"** (Google Fonts) como tipografía principal. Destaca por su geometría limpia e industrial, ideal para perfiles técnicos.
-* **Componentes y Datos:** Se emplea **"IBM Plex Mono"** para indicar fragmentos técnicos, tags, tecnologías, fechas y métricas, transmitiendo un tono ingenieril.
+**Banda del hero** (`--band*`): `#211d1a` en claro y `#1b1816` en oscuro, con tinta `#f6efe5`, texto `#d9d0c4`, mute `#a0968a` y acento `#9aa8ff`.
 
-### 2. Estructura de Secciones (`.shell`)
-Cada sección importante del portafolio (como *Proyectos*, *Experiencia*, *Lab*, *Contacto*) se agrupa dentro de una clase `.shell`:
-* Cuenta con esquinas muy redondeadas (`26px`) y bordes semitransparentes mediante `color-mix`.
-* Fondo de gradiente suave lineal de arriba a abajo.
-* Un resplandor radial en la esquina superior izquierda (`::before`) que simula iluminación ambiental de fondo.
+**Banda de contacto** (`--contact*`): oscura (`#211d1a`) en el tema claro y papel (`#f6efe5`) en el tema oscuro, para que siempre contraste con la página.
 
-### 3. Grid Multicolumna
-* El sistema emplea una rejilla de **12 columnas** (`.grid`) con un espacio entre celdas (`gap`) de `14px`.
-* Las tarjetas estándares (`.card`) y las tarjetas de redes sociales (`.social-card`) ocupan un espacio de `span 6` (2 tarjetas por fila en escritorio).
-* En pantallas móviles (inferiores a `820px`), el grid colapsa automáticamente a `1fr` (1 columna por fila) mediante media queries en [styles.css](file:///Users/diegobarrioh/code/diegobarrioh-dev/public/styles.css#L719-L728).
+**Tipografía:** solo Geist (variable, local en `public/fonts`). Cifras tabulares (`tnum`). Titulares en 700 con tracking negativo (−0.035em a −0.045em) e interlineado 1–1.05.
 
----
-
-## Funcionalidades y Estado Dinámico
-
-### Soporte Multilingüe Integrado (i18n)
-La internacionalización es gestionada completamente en cliente mediante atributos HTML sin necesidad de frameworks de traducción pesados:
-* Se usa el atributo `data-lang` en la etiqueta raíz `<html>`.
-* Los bloques de texto traducibles usan las clases `.i18n` o `.i18n.inline`.
-* La visibilidad de los elementos se controla dinámicamente mediante CSS:
-  ```css
-  [data-lang="es"] .i18n[data-lang="es"] { display: block; }
-  [data-lang="en"] .i18n[data-lang="en"] { display: block; }
-  ```
-
-### Transición de Tema Claro/Oscuro
-* Implementa una transición suave de colores mediante variables nativas CSS de modo que todo el sitio web responda dinámicamente al toggle de tema.
-* El fondo principal del cuerpo (`body`) tiene un sutil patrón de ruido de fondo (`dbh-wall.jpg`) suavizado con gradientes de opacidad según el tema.
+**Radios:** 12px en botones, 10px en controles del nav. Nada más lleva radio.
 
 ---
 
-## Lista de Comprobación de Consistencia Visual
+## Componentes
 
-Cuando agregues nuevos módulos o modifiques layouts existentes, asegúrate de cumplir estos criterios:
+### Hero en banda
+* El nav y el hero comparten una banda oscura. El hero sube por detrás del nav con `margin-top: calc(-1 * var(--nav-h))`, así la banda y la foto empiezan arriba del todo.
+* `dbh-wall.jpg` va a la derecha (60% de ancho, altura completa) con `mix-blend-mode: lighten`: el negro de la foto desaparece en la banda. Mismo tinte cálido en los dos temas: `grayscale(1) sepia(.45) brightness(.95)`.
+* Titular (h1): una frase con datos, no un cargo. El nombre va en el logo del nav y oculto al principio del h1 para buscadores y lectores de pantalla.
+* Dos botones: principal relleno de tinta (CV) y secundario tintado (Hablemos).
 
-- [ ] **Estructura semántica:** Utilizar `.section-header` con `<p class="eyebrow">` y `<h2>` para los títulos principales de sección.
-- [ ] **Acciones principales:** Utilizar `.btn.primary` para el Call To Action destacado (e.g. reservar en Calendly, accesos primarios) y `.btn` simple para acciones secundarias.
-- [ ] **Grid adaptativo:** Garantizar que los elementos dentro de `.grid` tengan asignado el span correcto (e.g., `span 6` para filas de 2 elementos) y respondan correctamente en móviles.
-- [ ] **Textos multilingües:** Asegurarse de que cada nuevo párrafo o texto tenga su correspondiente duplicado en español (`data-lang="es"`) e inglés (`data-lang="en"`).
+### Listas con líneas finas
+Experiencia, proyectos y lab son filas separadas por `border-top: 1px solid var(--line)`. Sin tarjetas, sin sombras, sin numeración.
+
+### Stack como texto
+Las tecnologías se marcan con `.taglist > .pill`, pero se muestran como una línea en `--mute`: "Java · Spring Boot · Kafka". Un pill es una etiqueta, nunca un control.
+
+### Logo
+El logo dbh2 va en línea (SVG) en `Nav.astro`: la D usa el acento y la h la tinta, así cambia con el tema sin dos imágenes. El favicon (`img/dbh2-mark.svg`) hace lo mismo con `prefers-color-scheme`.
+
+### CV
+Documento de 860px: nombre grande y, debajo, secciones con el título en una columna izquierda de 170px y el contenido a la derecha. El PDF sale de imprimir esta página (`npm run cv:pdf`); las reglas `@media print` fijan papel blanco y tinta negra.
+
+---
+
+## Móvil (≤ 720px; el menú se pliega a ≤ 820px)
+
+* Enlaces del nav ocultos tras un botón de 44px; el botón CV se queda visible. Idioma y tema van dentro del menú.
+* La foto del hero pasa al flujo, encima del titular (230px de alto, recortada a 150% de ancho), para que foto, titular, subtítulo y botones quepan en la primera pantalla.
+* "Disponible para roles senior" centrado; la ubicación se oculta.
+* Rejillas a una columna; el stack a dos.
+
+---
+
+## Comprobación al añadir algo
+
+- [ ] Colores solo desde los tokens; ningún hex suelto fuera de `:root`.
+- [ ] Sin sombras, degradados ni brillos (la única sombra es la del banner de consentimiento y el menú móvil).
+- [ ] Separar con líneas finas, no con cajas.
+- [ ] Un solo botón principal por bloque (`.btn.primary`); el resto `.btn`.
+- [ ] Textos en `src/i18n/es.ts` y `src/i18n/en.ts`, nunca en el marcado.
+- [ ] Revisar los dos temas y móvil a 390px.

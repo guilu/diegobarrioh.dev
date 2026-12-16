@@ -26,7 +26,9 @@ export interface Nav {
 
 export interface Hero {
   status: string;
-  roleParts: [string, string];
+  /** The one-line claim the page opens with (the h1, after the name). */
+  headline: string;
+  location: string;
   lead: string;
   cvAction: string;
   contactAction: string;

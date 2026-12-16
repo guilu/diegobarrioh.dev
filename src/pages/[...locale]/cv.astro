@@ -45,93 +45,117 @@ const cvPdf = cvPdfPath(locale);
         </div>
       </header>
 
-      <hr />
-      <h2><span class="cv-emoji" aria-hidden="true">🧑‍💻</span>{h.profile}</h2>
-      <p>{t.summary}</p>
-
-      <hr />
-      <h2><span class="cv-emoji" aria-hidden="true">🛠️</span>{h.competencies}</h2>
-      {t.competencies.map((group) => (
-        <>
-          <h3>{group.title}</h3>
-          <div class="taglist">{group.items.map((s) => <span class="pill">{s}</span>)}</div>
-        </>
-      ))}
-
-      <hr />
-      <h2><span class="cv-emoji" aria-hidden="true">💼</span>{h.experience}</h2>
-      {t.experience.map((e) => (
-        <>
-          <h3>{e.role}</h3>
-          <p class="cv-meta">
-            <span class="cv-company">{e.company}</span>
-            <span class="cv-sep" aria-hidden="true">·</span>
-            <span>{e.period}</span>
-          </p>
-          <ul>{e.bullets.map((b) => <li>{b}</li>)}</ul>
-          <p class="cv-tech">
-            <strong>{h.technologies}</strong>
-            <span> {e.stack.join(", ")}</span>
-          </p>
-        </>
-      ))}
-
-      <hr />
-      <h2><span class="cv-emoji" aria-hidden="true">🚀</span>{h.projects}</h2>
-      {t.projects.map((p) => (
-        <div class="cv-project">
-          <h3>{p.url ? <a href={p.url} target="_blank" rel="noreferrer">{p.name}</a> : p.name}</h3>
-          <p class="cv-sub">
-            {p.subtitle}
-            {p.url && (
-              <>
-                <span class="cv-sep" aria-hidden="true">·</span>
-                <a class="cv-url" href={p.url} target="_blank" rel="noreferrer">{p.url.replace(/^https?:\/\//, "")}</a>
-              </>
-            )}
-          </p>
-          <p>{p.description}</p>
-          {p.bullets.length > 0 && <ul>{p.bullets.map((b) => <li>{b}</li>)}</ul>}
-          {p.hardware && (
-            <p class="cv-tech">
-              <strong>{h.hardware}</strong>
-              <span> {p.hardware}</span>
-            </p>
-          )}
-          {p.stack.length > 0 && (
-            <p class="cv-tech">
-              <strong>{h.technologies}</strong>
-              <span> {p.stack.join(", ")}</span>
-            </p>
-          )}
+      <section class="cv-sec">
+        <h2>{h.profile}</h2>
+        <div class="cv-sec-body">
+          <p>{t.summary}</p>
         </div>
-      ))}
+      </section>
 
-      <hr />
-      <h2><span class="cv-emoji" aria-hidden="true">🎓</span>{h.education}</h2>
-      {t.education.map((e) => (
-        <>
-          <h3>{e.title}</h3>
-          <p class="cv-meta">
-            <span class="cv-company">{e.org}</span>
-            <span class="cv-sep" aria-hidden="true">·</span>
-            <span>{e.period}</span>
-          </p>
-          {e.note && <p>{e.note}</p>}
-        </>
-      ))}
+      <section class="cv-sec">
+        <h2>{h.competencies}</h2>
+        <div class="cv-sec-body">
+          {t.competencies.map((group) => (
+            <>
+              <h3>{group.title}</h3>
+              <div class="taglist">{group.items.map((s) => <span class="pill">{s}</span>)}</div>
+            </>
+          ))}
+        </div>
+      </section>
 
-      <hr />
-      <h2><span class="cv-emoji" aria-hidden="true">🤝</span>{h.community}</h2>
-      <ul>{t.community.map((item) => <li>{item}</li>)}</ul>
+      <section class="cv-sec">
+        <h2>{h.experience}</h2>
+        <div class="cv-sec-body">
+          {t.experience.map((e) => (
+            <>
+              <h3>{e.role}</h3>
+              <p class="cv-meta">
+                <span class="cv-company">{e.company}</span>
+                <span class="cv-sep" aria-hidden="true">·</span>
+                <span>{e.period}</span>
+              </p>
+              <ul>{e.bullets.map((b) => <li>{b}</li>)}</ul>
+              <p class="cv-tech">
+                <strong>{h.technologies}</strong>
+                <span> {e.stack.join(", ")}</span>
+              </p>
+            </>
+          ))}
+        </div>
+      </section>
 
-      <hr />
-      <h2><span class="cv-emoji" aria-hidden="true">📚</span>{h.learning}</h2>
-      <div class="taglist">{t.learning.map((s) => <span class="pill">{s}</span>)}</div>
+      <section class="cv-sec">
+        <h2>{h.projects}</h2>
+        <div class="cv-sec-body">
+          {t.projects.map((p) => (
+            <div class="cv-project">
+              <h3>{p.url ? <a href={p.url} target="_blank" rel="noreferrer">{p.name}</a> : p.name}</h3>
+              <p class="cv-sub">
+                {p.subtitle}
+                {p.url && (
+                  <>
+                    <span class="cv-sep" aria-hidden="true">·</span>
+                    <a class="cv-url" href={p.url} target="_blank" rel="noreferrer">{p.url.replace(/^https?:\/\//, "")}</a>
+                  </>
+                )}
+              </p>
+              <p>{p.description}</p>
+              {p.bullets.length > 0 && <ul>{p.bullets.map((b) => <li>{b}</li>)}</ul>}
+              {p.hardware && (
+                <p class="cv-tech">
+                  <strong>{h.hardware}</strong>
+                  <span> {p.hardware}</span>
+                </p>
+              )}
+              {p.stack.length > 0 && (
+                <p class="cv-tech">
+                  <strong>{h.technologies}</strong>
+                  <span> {p.stack.join(", ")}</span>
+                </p>
+              )}
+            </div>
+          ))}
+        </div>
+      </section>
 
-      <hr />
-      <h2><span class="cv-emoji" aria-hidden="true">🗣️</span>{h.languages}</h2>
-      <p>{t.languages.map((l) => `${l.name}: ${l.level}`).join(" · ")}</p>
+      <section class="cv-sec">
+        <h2>{h.education}</h2>
+        <div class="cv-sec-body">
+          {t.education.map((e) => (
+            <>
+              <h3>{e.title}</h3>
+              <p class="cv-meta">
+                <span class="cv-company">{e.org}</span>
+                <span class="cv-sep" aria-hidden="true">·</span>
+                <span>{e.period}</span>
+              </p>
+              {e.note && <p>{e.note}</p>}
+            </>
+          ))}
+        </div>
+      </section>
+
+      <section class="cv-sec">
+        <h2>{h.community}</h2>
+        <div class="cv-sec-body">
+          <ul>{t.community.map((item) => <li>{item}</li>)}</ul>
+        </div>
+      </section>
+
+      <section class="cv-sec">
+        <h2>{h.learning}</h2>
+        <div class="cv-sec-body">
+          <div class="taglist">{t.learning.map((s) => <span class="pill">{s}</span>)}</div>
+        </div>
+      </section>
+
+      <section class="cv-sec">
+        <h2>{h.languages}</h2>
+        <div class="cv-sec-body">
+          <p>{t.languages.map((l) => `${l.name}: ${l.level}`).join(" · ")}</p>
+        </div>
+      </section>
     </article>
   </main>
 </BaseLayout>
