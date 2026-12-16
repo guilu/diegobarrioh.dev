@@ -66,8 +66,9 @@ const en: Content = {
   home: {
     hero: {
       status: "Open to senior roles",
-      roleParts: ["Senior Backend Engineer", "Java, Spring & Applied AI"],
-      lead: "15+ years building scalable, maintainable, and observable backend platforms for banking, fintech, and mobility. I now bring that same engineering standard to RAG pipelines, LLM integration, and agentic workflows.",
+      location: "Alicante, remote EU",
+      headline: "15+ years of Java in banking and payments. Now, AI too.",
+      lead: "Senior Backend Engineer across core banking, online banking, and payment and billing APIs for mobility. In my own projects I bring the same engineering to AI: RAG pipelines, agentic workflows, and spec-driven agent orchestration.",
       cvAction: "Open CV PDF",
       contactAction: "Let's talk",
       portraitAlt: "Portrait of Diego Barrio H.",

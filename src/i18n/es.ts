@@ -66,8 +66,9 @@ const es: Content = {
   home: {
     hero: {
       status: "Disponible para roles senior",
-      roleParts: ["Senior Backend Engineer", "Java, Spring e IA aplicada"],
-      lead: "15+ años construyendo plataformas backend escalables, mantenibles y observables para banca, fintech y movilidad. Ahora llevo ese mismo estándar de ingeniería a pipelines RAG, integración de LLMs y flujos agénticos.",
+      location: "Alicante, remoto UE",
+      headline: "15+ años de Java en banca y pagos. Ahora, también IA.",
+      lead: "Senior Backend Engineer en core bancario, banca online y APIs de pagos y facturación para movilidad. En mis proyectos llevo esa misma ingeniería a la IA: pipelines RAG, flujos agénticos y orquestación de agentes con desarrollo guiado por especificación.",
       cvAction: "Ver CV en PDF",
       contactAction: "Hablemos",
       portraitAlt: "Retrato de Diego Barrio H.",

@@ -37,11 +37,22 @@ const langOptions: { code: Locale; label: string }[] = [
 
 <a class="skip-link" href="#main">{t.skip}</a>
 
-<nav class="nav" data-nav-root>
+<nav class:list={["nav", { "nav--band": onHome }]} data-nav-root>
   <div class="container nav-inner">
     <a href={`${home}${links[0].hash}`} class="brand">
-      <img src="/img/dbh2-white.svg" alt={t.brandAlt} class="brand-logo logo-dark" />
-      <img src="/img/dbh2-black.svg" alt={t.brandAlt} class="brand-logo logo-light" />
+      <svg class="brand-logo" viewBox="0 0 1020 1020" role="img" aria-label={t.brandAlt}>
+        <g class="brand-logo-d">
+          <rect x="120" y="240" width="120" height="360" /><rect x="240" y="480" width="240" height="120" />
+          <rect x="360" y="420" width="120" height="60" /><rect x="240" y="240" width="240" height="120" />
+          <rect x="360" y="120" width="120" height="120" /><rect x="780" y="240" width="120" height="360" />
+          <rect x="540" y="420" width="120" height="60" /><rect x="540" y="480" width="240" height="120" />
+          <rect x="540" y="240" width="240" height="120" /><rect x="540" y="120" width="120" height="120" />
+        </g>
+        <g class="brand-logo-h">
+          <rect x="780" y="660" width="120" height="240" /><rect x="240" y="720" width="540" height="120" />
+          <rect x="120" y="660" width="120" height="180" />
+        </g>
+      </svg>
       <span class="brand-name">Diego Barrio H.</span>
     </a>
 
@@ -56,6 +67,29 @@ const langOptions: { code: Locale; label: string }[] = [
             {l.label}
           </a>
         ))}
+      </div>
+      <div class="nav-prefs">
+        <div class="toggle lang-toggle" role="group" aria-label={t.langGroup}>
+          {langOptions.map((option) =>
+            option.code === locale ? (
+              <span class="opt" data-value={option.code} aria-current="true">{option.label}</span>
+            ) : (
+              <a
+                class="opt"
+                data-value={option.code}
+                href={localizePath(path, option.code)}
+                hreflang={option.code}
+                aria-label={t.langToggle}
+              >
+                {option.label}
+              </a>
+            )
+          )}
+        </div>
+        <div class="toggle theme-toggle" role="group" aria-label={t.themeToggle}>
+          <button class="opt" type="button" data-theme-option data-value="light" aria-pressed="false" aria-label={t.themeLight}>☀</button>
+          <button class="opt" type="button" data-theme-option data-value="dark" aria-pressed="true" aria-label={t.themeDark}>☾</button>
+        </div>
       </div>
     </div>
 
@@ -74,27 +108,6 @@ const langOptions: { code: Locale; label: string }[] = [
         </svg>
         {t.cv}
       </a>
-      <div class="toggle lang-toggle" role="group" aria-label={t.langGroup}>
-        {langOptions.map((option) =>
-          option.code === locale ? (
-            <span class="opt" data-value={option.code} aria-current="true">{option.label}</span>
-          ) : (
-            <a
-              class="opt"
-              data-value={option.code}
-              href={localizePath(path, option.code)}
-              hreflang={option.code}
-              aria-label={t.langToggle}
-            >
-              {option.label}
-            </a>
-          )
-        )}
-      </div>
-      <div class="toggle theme-toggle" role="group" aria-label={t.themeToggle}>
-        <button class="opt" type="button" data-theme-option data-value="light" aria-pressed="false" aria-label={t.themeLight}>☀</button>
-        <button class="opt" type="button" data-theme-option data-value="dark" aria-pressed="true" aria-label={t.themeDark}>☾</button>
-      </div>
     </div>
 
     <button
@@ -141,6 +154,31 @@ const langOptions: { code: Locale; label: string }[] = [
         setExpanded(false);
       });
     });
+
+    // The nav is sticky. It takes a surface once the page scrolls, and on the
+    // home page it keeps the band colours only while the hero is under it.
+    // The script runs before the hero is parsed, so it is looked up on use.
+    const onBand = nav.classList.contains("nav--band");
+    let ticking = false;
+    const syncSurface = () => {
+      ticking = false;
+      nav.classList.toggle("is-scrolled", window.scrollY > 4);
+      const hero = onBand && document.querySelector(".hero");
+      if (hero) {
+        nav.classList.toggle("nav--band", hero.getBoundingClientRect().bottom > nav.offsetHeight);
+      }
+    };
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (!ticking) {
+          ticking = true;
+          requestAnimationFrame(syncSurface);
+        }
+      },
+      { passive: true }
+    );
+    syncSurface();
 
     window.addEventListener("resize", () => {
       if (window.innerWidth > 820) {
