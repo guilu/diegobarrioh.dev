@@ -1183,6 +1183,71 @@ main.container .section > h2 {
 }
 
 /* Project detail pages still use the flat hr + h2 flow. */
+/* Project screenshots, taken from each repo's README. A shot with a dark
+   variant shows the one that matches the site's theme. */
+.shots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 20px;
+  margin-top: 20px;
+}
+
+.shot {
+  margin: 0;
+}
+
+.shot-img {
+  display: block;
+  overflow: hidden;
+  border-radius: var(--radius);
+  box-shadow: 0 0 0 1px var(--line);
+  background: var(--soft);
+  transition: opacity 0.2s var(--ease);
+}
+
+.shot-img:hover {
+  opacity: 0.85;
+}
+
+/* Same frame for every shot so the grid lines up; the link opens the whole
+   screenshot. */
+.shot-img img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 11;
+  object-fit: cover;
+  object-position: top;
+}
+
+/* Tall phone-like shots: three across, uncropped. */
+.shots--portrait {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.shots--portrait .shot-img img {
+  aspect-ratio: auto;
+}
+
+[data-theme="dark"] .shot-light,
+[data-theme="light"] .shot-dark {
+  display: none;
+}
+
+.shot figcaption {
+  margin-top: 10px;
+  color: var(--mute);
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+@media (max-width: 720px) {
+  .shots,
+  .shots--portrait {
+    grid-template-columns: 1fr;
+  }
+}
+
 .cv-doc hr {
   margin: 40px 0 28px;
   border: 0;

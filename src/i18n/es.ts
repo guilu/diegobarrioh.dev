@@ -1,13 +1,17 @@
 import type { Content } from "./types";
 import {
+  AKADEMIA_REPO,
   AKADEMIA_URL,
   EMAIL,
+  FORMA_REPO,
   FORMA_URL,
   LAB_URL,
   LINKEDIN_URL,
   SITE_URL,
+  TOKENMETER_REPO,
   TOKENMETER_URL,
   companies,
+  shots,
   socials,
 } from "./shared";
 
@@ -244,6 +248,8 @@ const es: Content = {
     buildsTitle: "Lo que construyo y opero yo mismo",
     readMore: "Ver el detalle",
     visitSite: "Visitar el sitio",
+    viewCode: "Ver el código en GitHub",
+    screenshotsTitle: "Capturas",
     backToProjects: "Todos los proyectos",
     statusLabel: "Estado",
     stackLabel: "Stack",
@@ -252,6 +258,7 @@ const es: Content = {
         slug: "akademia",
         name: "Akademia",
         url: AKADEMIA_URL,
+        repo: AKADEMIA_REPO,
         tagline: "Exámenes generados a partir de tu propio material",
         summary:
           "Un pipeline de recuperación que convierte los PDF que subes en preguntas de examen, y que no deja que ninguna llegue a un alumno sin revisar.",
@@ -296,6 +303,13 @@ const es: Content = {
             ],
           },
         ],
+        screenshots: [
+          { ...shots.akademia.home, caption: "Página de inicio" },
+          { ...shots.akademia.ragUpload, caption: "Generador IA: eliges un PDF, una unidad y la dificultad" },
+          { ...shots.akademia.questionGeneration, caption: "Preguntas generadas desde el PDF, pendientes de revisión" },
+          { ...shots.akademia.examSession, caption: "Simulacro cronometrado" },
+          { ...shots.akademia.flashcards, caption: "Sesión de flashcards con repaso espaciado" },
+        ],
         stack: ["Java 21", "Spring Boot 3.4", "PostgreSQL", "React 18", "Vite 5", "Tailwind", "RAG", "OpenRouter", "Groq", "Stripe", "Docker"],
         writing: [
           { slug: "three-agents-software-factory", title: "Flujo multi-agente: ChatGPT, Claude y Hermes Agent", date: "2026-07-05" },
@@ -306,6 +320,7 @@ const es: Content = {
         slug: "tokenmeter",
         name: "TokenMeter",
         url: TOKENMETER_URL,
+        repo: TOKENMETER_REPO,
         tagline: "Lo que cuesta una funcionalidad cuando la escribe un modelo",
         summary:
           "Cuenta un repositorio con un tokenizador real y después pone precio al mismo trabajo en varios modelos y tres modos de uso.",
@@ -342,6 +357,11 @@ const es: Content = {
             ],
           },
         ],
+        screenshots: [
+          { ...shots.tokenmeter.home, caption: "Pegas la URL de un repositorio de GitHub" },
+          { ...shots.tokenmeter.analysis, caption: "Análisis en curso: ficheros, tokens y ventanas de contexto" },
+          { ...shots.tokenmeter.result, caption: "Resultado: coste estimado por modelo y modo" },
+        ],
         stack: ["Java 21", "Spring Boot 3", "jtokkit", "o200k_base", "Docker", "Cloudflare", "SonarCloud"],
         writing: [
           { slug: "spec-driven-ai-agents-with-gentle-ai-and-the-token-bill", title: "Desarrollo dirigido por specs con Gentle AI: proceso impecable, factura en tokens brutal", date: "2026-07-26" },
@@ -353,6 +373,7 @@ const es: Content = {
         slug: "forma",
         name: "Forma",
         url: FORMA_URL,
+        repo: FORMA_REPO,
         tagline: "Un modelo al que no se le permite inventar datos",
         summary:
           "Un sistema operativo personal de forma física donde un LLM escribe el plan pero solo puede nombrar alimentos que la API ha medido.",
@@ -395,6 +416,12 @@ const es: Content = {
             ],
           },
         ],
+        screenshots: [
+          { ...shots.forma.dashboard, caption: "Dashboard semanal" },
+          { ...shots.forma.planGenerator, caption: "Generador de plan, primer paso" },
+          { ...shots.forma.measurements, caption: "Mediciones de composición corporal" },
+          { ...shots.forma.training, caption: "Plan de entrenamiento" },
+        ],
         stack: ["Java 21", "Spring Boot 3", "Hexagonal", "PostgreSQL 17", "Flyway", "React 19", "TypeScript", "Vite", "Vitest", "Playwright", "Docker Compose"],
         writing: [
           { slug: "my-app-stopped-inventing-numbers", title: "Mi app dejó de inventarse los números", date: "2026-08-09" },
@@ -408,6 +435,7 @@ const es: Content = {
         slug: "local-ai-lab",
         name: "Local AI Lab",
         url: null,
+        repo: null,
         tagline: "Afirmaciones sobre modelos locales, contrastadas con mi propia VRAM",
         summary:
           "Un conjunto fijo de tareas agénticas ejecutado contra modelos locales sobre doce gigas de hardware de consumo.",
@@ -437,6 +465,7 @@ const es: Content = {
             ],
           },
         ],
+        screenshots: [],
         stack: ["Ollama", "LM Studio", "MCP", "Claude Code", "RTX 3060"],
         writing: [
           { slug: "probando-local-llms", title: "LLMs locales en una RTX 3060: qué cabe en 12 GB de VRAM", date: "2026-06-08" },

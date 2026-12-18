@@ -18,6 +18,41 @@ export const LAB_URL = "https://backendtothefuture.com";
 export const AKADEMIA_URL = "https://akademia.backendtothefuture.com";
 export const TOKENMETER_URL = "https://tokenmeter.backendtothefuture.com";
 export const FORMA_URL = "https://forma.backendtothefuture.com";
+export const AKADEMIA_REPO = "https://github.com/guilu/akadem.ia";
+export const TOKENMETER_REPO = "https://github.com/guilu/tokenmeter";
+export const FORMA_REPO = "https://github.com/guilu/forma";
+
+/**
+ * Screenshots copied from each project's README into public/img/projects/.
+ * Paths and sizes live here; the per-locale files add the caption.
+ */
+const shot = (slug: string, name: string, width: number, height: number, dark = false) => ({
+  src: `/img/projects/${slug}/${name}${dark ? "-light" : ""}.webp`,
+  ...(dark ? { dark: `/img/projects/${slug}/${name}-dark.webp` } : {}),
+  width,
+  height,
+});
+
+export const shots = {
+  akademia: {
+    home: shot("akademia", "home", 1419, 1227, true),
+    ragUpload: shot("akademia", "rag-upload", 1440, 1023),
+    questionGeneration: shot("akademia", "question-generation", 1440, 1021),
+    examSession: shot("akademia", "exam-session", 1440, 1025),
+    flashcards: shot("akademia", "flashcards-study", 1440, 1022),
+  },
+  tokenmeter: {
+    home: shot("tokenmeter", "home", 1059, 1225),
+    analysis: shot("tokenmeter", "analysis", 1054, 1228),
+    result: shot("tokenmeter", "result", 1056, 1227),
+  },
+  forma: {
+    dashboard: shot("forma", "dashboard", 1440, 1666, true),
+    planGenerator: shot("forma", "plan-generator-step-1", 1440, 1174, true),
+    measurements: shot("forma", "measurements", 1440, 1318, true),
+    training: shot("forma", "training", 1440, 900, true),
+  },
+};
 
 export const socials = [
   { ico: "in", label: "LinkedIn", handle: "in/diegobarrioh", href: LINKEDIN_URL },
