@@ -120,6 +120,35 @@ img {
   border-radius: 4px;
 }
 
+/* Thin custom scrollbar, same as backendtothefuture.com: an 8px pill in the
+   accent colour over the page background. Firefox only understands the
+   standard properties; Chrome drops the ::-webkit ones if those are set, so
+   they stay behind the @supports. */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+
+::-webkit-scrollbar-thumb {
+  background: color-mix(in oklab, var(--accent) 22%, transparent);
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in oklab, var(--accent) 38%, transparent);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--accent) 22%, transparent) var(--bg);
+  }
+}
+
 ::selection {
   background: color-mix(in oklab, var(--accent) 28%, transparent);
 }
