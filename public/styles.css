@@ -486,6 +486,35 @@ button.opt:hover {
   padding: 72px 0 96px;
 }
 
+/* Depth. hero-depth.js writes the pointer (--hx, --hy, -1..1) and how far the
+   hero has scrolled away (--hs, 0..1). Each layer turns them into a shift:
+   --d is its depth, px of travel at full pointer swing, --ds its px of travel
+   over the scroll. The photo sits behind, so it moves against the pointer and
+   lags the scroll; the copy is in front and leads it, the headline most. Only
+   transforms move, so layout and the first phone screen never change. */
+.hero.has-depth .hero-photo {
+  --d: -12;
+  --ds: 90;
+  transform:
+    translate3d(
+      calc(var(--hx, 0) * var(--d) * 1px),
+      calc((var(--hy, 0) * var(--d) + var(--hs, 0) * var(--ds)) * 1px),
+      0
+    )
+    scale(1.06);
+  will-change: transform;
+}
+
+.hero.has-depth .depth {
+  transform: translate3d(
+    calc(var(--hx, 0) * var(--d, 0) * 1px),
+    calc((var(--hy, 0) * var(--d, 0) + var(--hs, 0) * var(--ds, 0)) * 1px),
+    0
+  );
+  opacity: calc(1 - var(--hs, 0) * 0.5);
+  will-change: transform;
+}
+
 .hero-copy {
   max-width: 640px;
   display: flex;
@@ -1330,6 +1359,12 @@ main.container .section > h2 {
     padding: 0 0 44px;
   }
 
+  /* On a phone the photo sits above the copy in the flow, so the scroll
+     travel is shorter: the layers part a little and never cross. */
+  .hero.has-depth .hero-photo {
+    --ds: 60;
+  }
+
   /* On a phone the hero reads as one centred column: smaller type, so the
      photo keeps its weight, and a justified lead. */
   .hero-copy {
@@ -1390,6 +1425,13 @@ main.container .section > h2 {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+
+  .hero.has-depth .hero-photo,
+  .hero.has-depth .depth {
+    transform: none;
+    opacity: 1;
+    will-change: auto;
   }
 
   *,
