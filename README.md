@@ -42,23 +42,37 @@
 
 ### Home
 
+The hero is a dark band in both themes, with a layered depth effect that follows the pointer and the scroll.
+
 <p align="center">
-  <img src="docs/screenshots/home-light.png" width="49%">
-  <img src="docs/screenshots/home-dark.png" width="49%">
+  <img src="docs/screenshots/home-light.png" alt="Home (light)" width="49%">
+  <img src="docs/screenshots/home-dark.png" alt="Home (dark)" width="49%">
 </p>
 
-### Experience timeline
+### Experience
 
-![Experience timeline](docs/screenshots/cv-timeline.png)
+![Experience](docs/screenshots/experience.png)
 
 ### Projects
 
 ![Projects](docs/screenshots/projects-section.png)
 
+Each project has its own page, with a link to its code on GitHub and screenshots that follow the theme.
+
+<p align="center">
+  <img src="docs/screenshots/project-light.png" alt="Project page (light)" width="49%">
+  <img src="docs/screenshots/project-dark.png" alt="Project page (dark)" width="49%">
+</p>
+
+### CV
+
+![CV](docs/screenshots/cv.png)
+
 ### Mobile
 
 <p align="center">
-  <img src="docs/screenshots/mobile-home.png" width="32%">
+  <img src="docs/screenshots/mobile-home-light.png" alt="Mobile (light)" width="32%">
+  <img src="docs/screenshots/mobile-home-dark.png" alt="Mobile (dark)" width="32%">
 </p>
 
 ---
