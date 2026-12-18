@@ -16,7 +16,7 @@ const cvPdf = cvPdfPath(locale);
 <BaseLayout locale={locale} path={PATH} title={c.meta.home.title} description={c.meta.home.description}>
   <Nav locale={locale} path={PATH} />
   <main id="main" tabindex="-1">
-    <header class="hero" id="home">
+    <header class="hero" id="home" data-hero-depth>
       <img
         class="hero-photo"
         src="/img/dbh-wall.jpg"
@@ -27,17 +27,17 @@ const cvPdf = cvPdfPath(locale);
       />
       <div class="container hero-inner">
         <div class="hero-copy">
-          <p class="hero-status">
+          <p class="hero-status depth" style="--d: 5; --ds: -10">
             <span class="status-dot" aria-hidden="true"></span>
             {t.hero.status}<span class="hero-loc"> · {t.hero.location}</span>
           </p>
-          <h1>
+          <h1 class="depth" style="--d: 12; --ds: -34">
             <span class="sr-only">Diego Barrio H. · </span>
             {t.hero.headline}
           </h1>
-          <p class="hero-lead">{t.hero.lead}</p>
+          <p class="hero-lead depth" style="--d: 8; --ds: -22">{t.hero.lead}</p>
 
-          <div class="hero-actions">
+          <div class="hero-actions depth" style="--d: 5; --ds: -14">
             <a class="btn primary" href={cvPdf} target="_blank" rel="noopener noreferrer" data-analytics-cta="hero_cv" data-analytics-file="cv">
               {t.hero.cvAction}
             </a>
@@ -189,4 +189,8 @@ const cvPdf = cvPdfPath(locale);
       </footer>
     </section>
   </main>
+  <script>
+    import { initHeroDepth } from "../../scripts/hero-depth.js";
+    initHeroDepth({ window, document });
+  </script>
 </BaseLayout>
