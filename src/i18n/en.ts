@@ -1,13 +1,17 @@
 import type { Content } from "./types";
 import {
+  AKADEMIA_REPO,
   AKADEMIA_URL,
   EMAIL,
+  FORMA_REPO,
   FORMA_URL,
   LAB_URL,
   LINKEDIN_URL,
   SITE_URL,
+  TOKENMETER_REPO,
   TOKENMETER_URL,
   companies,
+  shots,
   socials,
 } from "./shared";
 
@@ -244,6 +248,8 @@ const en: Content = {
     buildsTitle: "What I build and run myself",
     readMore: "Read the detail",
     visitSite: "Visit the site",
+    viewCode: "View the code on GitHub",
+    screenshotsTitle: "Screenshots",
     backToProjects: "All projects",
     statusLabel: "Status",
     stackLabel: "Stack",
@@ -252,6 +258,7 @@ const en: Content = {
         slug: "akademia",
         name: "Akademia",
         url: AKADEMIA_URL,
+        repo: AKADEMIA_REPO,
         tagline: "Exams generated from your own material",
         summary:
           "A retrieval pipeline that turns uploaded PDFs into exam questions, and never lets one reach a student unreviewed.",
@@ -296,6 +303,13 @@ const en: Content = {
             ],
           },
         ],
+        screenshots: [
+          { ...shots.akademia.home, caption: "Home page" },
+          { ...shots.akademia.ragUpload, caption: "AI generator: pick a PDF, a unit and the difficulty" },
+          { ...shots.akademia.questionGeneration, caption: "Questions generated from the PDF, waiting for review" },
+          { ...shots.akademia.examSession, caption: "Timed mock exam" },
+          { ...shots.akademia.flashcards, caption: "Flashcard session with spaced repetition" },
+        ],
         stack: ["Java 21", "Spring Boot 3.4", "PostgreSQL", "React 18", "Vite 5", "Tailwind", "RAG", "OpenRouter", "Groq", "Stripe", "Docker"],
         writing: [
           { slug: "three-agents-software-factory", title: "Multi-agent workflow: ChatGPT, Claude and Hermes Agent", date: "2026-07-05" },
@@ -306,6 +320,7 @@ const en: Content = {
         slug: "tokenmeter",
         name: "TokenMeter",
         url: TOKENMETER_URL,
+        repo: TOKENMETER_REPO,
         tagline: "What a feature costs when a model writes it",
         summary:
           "Counts a repository with a real tokenizer, then prices the same work across models and three usage modes.",
@@ -342,6 +357,11 @@ const en: Content = {
             ],
           },
         ],
+        screenshots: [
+          { ...shots.tokenmeter.home, caption: "Paste the URL of a GitHub repository" },
+          { ...shots.tokenmeter.analysis, caption: "Analysis running: files, tokens and context windows" },
+          { ...shots.tokenmeter.result, caption: "Result: estimated cost per model and mode" },
+        ],
         stack: ["Java 21", "Spring Boot 3", "jtokkit", "o200k_base", "Docker", "Cloudflare", "SonarCloud"],
         writing: [
           { slug: "spec-driven-ai-agents-with-gentle-ai-and-the-token-bill", title: "Spec-Driven Development with Gentle AI: flawless process, brutal token bill", date: "2026-07-26" },
@@ -353,6 +373,7 @@ const en: Content = {
         slug: "forma",
         name: "Forma",
         url: FORMA_URL,
+        repo: FORMA_REPO,
         tagline: "A model that is not allowed to invent facts",
         summary:
           "A personal fitness operating system where an LLM writes the plan but may only name food the API has measured.",
@@ -395,6 +416,12 @@ const en: Content = {
             ],
           },
         ],
+        screenshots: [
+          { ...shots.forma.dashboard, caption: "Weekly dashboard" },
+          { ...shots.forma.planGenerator, caption: "Plan generator, first step" },
+          { ...shots.forma.measurements, caption: "Body composition measurements" },
+          { ...shots.forma.training, caption: "Training plan" },
+        ],
         stack: ["Java 21", "Spring Boot 3", "Hexagonal", "PostgreSQL 17", "Flyway", "React 19", "TypeScript", "Vite", "Vitest", "Playwright", "Docker Compose"],
         writing: [
           { slug: "my-app-stopped-inventing-numbers", title: "My app stopped inventing numbers", date: "2026-08-09" },
@@ -408,6 +435,7 @@ const en: Content = {
         slug: "local-ai-lab",
         name: "Local AI Lab",
         url: null,
+        repo: null,
         tagline: "Claims about local models, checked against my own VRAM",
         summary:
           "A fixed set of agentic tasks run against local models on twelve gigabytes of consumer hardware.",
@@ -437,6 +465,7 @@ const en: Content = {
             ],
           },
         ],
+        screenshots: [],
         stack: ["Ollama", "LM Studio", "MCP", "Claude Code", "RTX 3060"],
         writing: [
           { slug: "probando-local-llms", title: "Local LLMs on an RTX 3060: what fits in 12 GB of VRAM", date: "2026-06-08" },

@@ -149,11 +149,25 @@ export interface ProjectWriting {
   date: string;
 }
 
+/** A screenshot taken from the project's own README. */
+export interface ProjectShot {
+  /** Path under /public, shown in the light theme (and in both when there is no `dark`). */
+  src: string;
+  /** Same view in the dark theme, when the README has one. */
+  dark?: string;
+  width: number;
+  height: number;
+  /** Alt text and visible caption. */
+  caption: string;
+}
+
 export interface ProjectPage {
   slug: string;
   name: string;
   /** Live deployment, when there is one to link to. */
   url: string | null;
+  /** Public source repository, when there is one. */
+  repo: string | null;
   tagline: string;
   summary: string;
   metaTitle: string;
@@ -161,6 +175,8 @@ export interface ProjectPage {
   /** Honest one-liner about how finished this is. */
   status: string;
   sections: ProjectSection[];
+  /** Empty when there is nothing to show. */
+  screenshots: ProjectShot[];
   stack: string[];
   /** Empty when nothing has been written about this one yet. */
   writing: ProjectWriting[];
@@ -172,6 +188,8 @@ export interface Projects {
   buildsTitle: string;
   readMore: string;
   visitSite: string;
+  viewCode: string;
+  screenshotsTitle: string;
   backToProjects: string;
   statusLabel: string;
   stackLabel: string;
