@@ -21,9 +21,11 @@ export const FORMA_URL = "https://forma.backendtothefuture.com";
 export const AKADEMIA_REPO = "https://github.com/guilu/akadem.ia";
 export const TOKENMETER_REPO = "https://github.com/guilu/tokenmeter";
 export const FORMA_REPO = "https://github.com/guilu/forma";
+export const SKYNET_REPO = "https://github.com/guilu/skynet";
 
 /**
  * Screenshots copied from each project's README into public/img/projects/.
+ * Skynet's are taken from its web build with demo data, not from a real install.
  * Paths and sizes live here; the per-locale files add the caption.
  */
 const shot = (slug: string, name: string, width: number, height: number, dark = false) => ({
@@ -51,6 +53,13 @@ export const shots = {
     planGenerator: shot("forma", "plan-generator-step-1", 1440, 1174, true),
     measurements: shot("forma", "measurements", 1440, 1318, true),
     training: shot("forma", "training", 1440, 900, true),
+  },
+  skynet: {
+    home: shot("skynet", "home", 1440, 990, true),
+    run: shot("skynet", "run", 1440, 990, true),
+    approval: shot("skynet", "approval", 1440, 990, true),
+    workflow: shot("skynet", "workflow", 1440, 990, true),
+    mobile: shot("skynet", "mobile", 1440, 990, true),
   },
 };
 

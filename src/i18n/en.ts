@@ -8,6 +8,7 @@ import {
   LAB_URL,
   LINKEDIN_URL,
   SITE_URL,
+  SKYNET_REPO,
   TOKENMETER_REPO,
   TOKENMETER_URL,
   companies,
@@ -192,6 +193,14 @@ const en: Content = {
           subtitle: "A validated contract for LLM-generated plans",
           text: "A personal fitness operating system: body composition, training, nutrition and shopping cost in one weekly loop. The interesting part is the boundary I drew around the model. An LLM can generate a nutrition plan, but only from a catalog the API publishes, and any food it invents is rejected on import. Macros are measured data, not something a model gets to estimate.",
           stack: ["Java 21", "Spring Boot 3", "Hexagonal", "PostgreSQL", "Flyway", "React 19", "Playwright"],
+        },
+        {
+          name: "Skynet",
+          slug: "skynet",
+          url: null,
+          subtitle: "Agent-run development workflows, from task to PR",
+          text: "A web application to launch, follow and audit coding agents. The workflow is defined in YAML and the backend runs it: it decides which stage comes next, runs the tests itself and stops when an approval is needed. The agents (Claude Code, Codex or Antigravity) each work in their own git worktree.",
+          stack: ["Java 21", "Spring Boot 4", "PostgreSQL", "React 19", "Claude Code", "Codex"],
         },
         {
           name: "Local AI Lab",
@@ -430,6 +439,65 @@ const en: Content = {
           { slug: "shipping-62-prs-in-a-week-with-spec-driven-ai-agents", title: "62 pull requests in one week: spec-driven development with AI agents", date: "2026-07-19" },
           { slug: "hexagonal-architecture-in-practice", title: "Hexagonal Architecture in Spring Boot: ports & adapters", date: "2024-03-14" },
         ],
+      },
+      {
+        slug: "skynet",
+        name: "Skynet",
+        url: null,
+        repo: SKYNET_REPO,
+        tagline: "Agent-run development workflows, from task to pull request",
+        summary:
+          "A web platform that splits work between coding agents, checks what they deliver and asks for approval before merging.",
+        metaTitle: "Skynet — orchestrating coding agents with human approval",
+        metaDescription:
+          "Skynet runs development workflows with Claude Code, Codex and Antigravity: stages in YAML, isolated worktrees, independent verification, approvals and pull request delivery. Java 21, Spring Boot 4 and React 19.",
+        status: "In development. Self-hosted, with public source code.",
+        sections: [
+          {
+            title: "The problem",
+            body: [
+              "With one agent in a terminal, the whole process lives in its conversation: which stage it is on, what was decided, whether the tests really passed. With several at once there is no comfortable way to tell which one is working, which one is stuck and how much you have spent.",
+              "Skynet takes that state out of the agent and puts it in an application with projects, work items and runs you can go back to.",
+            ],
+          },
+          {
+            title: "The orchestrator owns the state",
+            body: [
+              "A workflow is a YAML file with stages and dependencies. The most complete one writes a proposal, plans it, waits for you to approve the plan, implements it, puts it in front of a judge and delivers it as a pull request.",
+              "The backend keeps the state in PostgreSQL and decides when to move on, retry or stop. The agent receives a stage, runs it and returns the result.",
+            ],
+          },
+          {
+            title: "Checking instead of trusting",
+            body: [
+              "An agent saying the tests pass does not close the stage. The runner executes the repository's verification command and reads the exit code and the JUnit reports.",
+              "The review can be done by a model from another provider, with a rubric and without seeing what the author of the code said. If it finds something blocking, it goes back to the agent that implemented it, up to a maximum number of rounds.",
+            ],
+          },
+          {
+            title: "Where a person comes in",
+            body: [
+              "Approvals are stages of the workflow. Each one shows what is being approved, its risk, the cost so far and what the agents have assumed, and you can approve, reject or ask for changes.",
+              "Before merging, Skynet checks that the pull request is still on the approved commit and that CI is green. If somebody has pushed since, it does not merge.",
+            ],
+          },
+          {
+            title: "How it is built",
+            body: [
+              "The control plane is a modular monolith on Spring Boot 4 and Spring Modulith. The runner is a separate Java process on the machine that holds the repositories; it creates a worktree per run and sends the events, which the web app receives live over SSE.",
+              "The end-to-end tests use a stand-in for the Claude CLI that replays recorded sessions, so continuous integration covers the whole path without spending tokens.",
+            ],
+          },
+        ],
+        screenshots: [
+          { ...shots.skynet.home, caption: "Home: what is waiting for your decision and the state of each project" },
+          { ...shots.skynet.run, caption: "A run in progress, stage by stage" },
+          { ...shots.skynet.approval, caption: "Approving the plan before implementation" },
+          { ...shots.skynet.workflow, caption: "A workflow, step by step" },
+          { ...shots.skynet.mobile, caption: "On mobile: home, run and approval" },
+        ],
+        stack: ["Java 21", "Spring Boot 4", "Spring Modulith", "PostgreSQL", "Flyway", "SSE", "React 19", "TypeScript", "React Flow", "Playwright", "Docker Compose"],
+        writing: [],
       },
       {
         slug: "local-ai-lab",
