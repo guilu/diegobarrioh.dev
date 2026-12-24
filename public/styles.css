@@ -1703,5 +1703,8 @@ main.container .section > h2 {
   display: block;
   mix-blend-mode: normal;
   filter: grayscale(1) sepia(.35) brightness(.95);
+  /* Keep the face clear while feathering the shoulders and lower crop. */
+  -webkit-mask-image: radial-gradient(ellipse 80% 75% at 50% 20%, #000 60%, transparent 100%);
+  mask-image: radial-gradient(ellipse 80% 75% at 50% 20%, #000 60%, transparent 100%);
 }
 .room-page.is-spatial .nav .btn.nav-cv { background: var(--ink); color: var(--bg); }
