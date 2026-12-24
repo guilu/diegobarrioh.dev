@@ -193,10 +193,11 @@ const cvPdf = cvPdfPath(locale);
   <section class="room-experience" data-room hidden aria-label={locale === "es" ? "Experiencia 3D" : "3D experience"}>
     <div class="room-sticky">
       <div class="room-canvas" data-room-canvas aria-hidden="true"></div>
-      <div class="room-overlay">
-        <p>{locale === "es" ? "UN ESPACIO POR EXPLORAR" : "A SPACE TO EXPLORE"}</p>
-        <h2>{locale === "es" ? "Bienvenido a mi mundo" : "Welcome to my world"}</h2>
-        <p data-room-status aria-live="polite">{locale === "es" ? "Desplázate para entrar" : "Scroll to enter"}</p>
+      <div class="room-stage" data-room-stage></div>
+      <div class="room-controls">
+        <p data-room-status aria-live="polite">{locale === "es" ? "Desplázate para explorar" : "Scroll to explore"}</p>
+        <button type="button" data-room-back>{locale === "es" ? "Volver" : "Back"}</button>
+        <button type="button" data-room-forward>{locale === "es" ? "Avanzar" : "Forward"}</button>
       </div>
       <button class="room-close" type="button" data-room-close>{locale === "es" ? "Cerrar experiencia" : "Close experience"}</button>
     </div>

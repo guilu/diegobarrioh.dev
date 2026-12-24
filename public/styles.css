@@ -1664,3 +1664,14 @@ main.container .section > h2 {
 .room-overlay { position: absolute; z-index: 1; bottom: 8%; left: 7%; max-width: 80%; text-shadow: 0 2px 12px #000; pointer-events: none; }
 .room-overlay h2 { font-size: clamp(2rem, 5vw, 4rem); margin: .3em 0; }
 .room-close { position: absolute; z-index: 2; top: 1.5rem; right: 1.5rem; color: white; background: #15151bd9; border: 1px solid #ffffff99; border-radius: 100px; padding: .8rem 1.2rem; cursor: pointer; }
+
+/* The original hero stays composed on one frontal plane at entry. */
+.room-stage { position: absolute; inset: 0; perspective: 1100px; perspective-origin: 50% 50%; overflow: hidden; }
+.room-stage .hero { height: 100%; margin: 0; padding-top: var(--nav-h); background: transparent; overflow: visible; transform-style: preserve-3d; }
+.room-stage .hero-inner, .room-stage .hero-copy { transform-style: preserve-3d; }
+.room-stage .hero-photo, .room-stage .hero-status, .room-stage h1, .room-stage .hero-lead, .room-stage .hero-actions { will-change: transform; backface-visibility: hidden; }
+.room-stage .hero-photo { mix-blend-mode: normal; }
+.room-controls { position: absolute; z-index: 4; left: 1.5rem; bottom: 1.5rem; display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; color: white; text-shadow: 0 1px 5px #000; }
+.room-controls p { margin-right: .4rem; }
+.room-controls button { border: 1px solid #ffffff99; border-radius: 100px; background: #15151bd9; color: white; padding: .65rem 1rem; cursor: pointer; }
+@media (max-width: 720px) { .room-stage .hero { padding-top: 40px; } .room-controls p { flex-basis: 100%; } }
