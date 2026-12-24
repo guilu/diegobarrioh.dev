@@ -66,11 +66,15 @@ export function initRoomExperience() {
       function render() {
         const scroll = room.scrollTop;
         const entry = Math.min(1, scroll / Math.max(1, intro));
+        // Ease into the reference view: pull back, then look slightly right so
+        // the page sits at an angle on the left while the vertical tour begins.
+        const reveal = reduced.matches ? 0 : entry * entry * (3 - 2 * entry);
         const down = Math.max(0, Math.min(pageHeight - height, scroll - intro));
-        const depth = reduced.matches ? 0 : entry * distance * .28;
-        camera.position.set(lateral, pageHeight / 2 - height / 2 - down, (distance + depth) / zoom).add(pan);
-        camera.rotation.set(pitch, yaw, 0, 'YXZ');
-        const separation = reduced.matches ? 0 : Math.min(1, Math.hypot(yaw, pitch) / .35);
+        const depth = reveal * distance * .40;
+        const viewYaw = yaw - reveal * .13;
+        camera.position.set(lateral + reveal * width * .04, pageHeight / 2 - height / 2 - down, (distance + depth) / zoom).add(pan);
+        camera.rotation.set(pitch, viewYaw, 0, 'YXZ');
+        const separation = reduced.matches ? 0 : Math.min(1, Math.hypot(viewYaw, pitch) / .35);
         page.classList.toggle('is-spatial', separation > .001);
         page.style.setProperty('--room-text-depth', String(separation));
         renderer.render(scene, camera); cssRenderer.render(cssScene, camera);
@@ -131,7 +135,9 @@ export function initRoomExperience() {
           pitch = Math.max(-Math.PI * .48, Math.min(Math.PI * .48, pitch - dy * .004));
         } else {
           // Pan along the camera's own right and up axes, including its rotation.
-          const unitsPerPixel = 2 * Math.max(camera.near, (distance + (reduced.matches ? 0 : Math.min(1, room.scrollTop / Math.max(1, intro)) * distance * .28)) / zoom) * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / height;
+          const entry = Math.min(1, room.scrollTop / Math.max(1, intro));
+          const reveal = reduced.matches ? 0 : entry * entry * (3 - 2 * entry);
+          const unitsPerPixel = 2 * Math.max(camera.near, distance * (1 + reveal * .40) / zoom) * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / height;
           pan.add(new THREE.Vector3(-dx * unitsPerPixel, dy * unitsPerPixel, 0).applyQuaternion(camera.quaternion));
         }
         render();
