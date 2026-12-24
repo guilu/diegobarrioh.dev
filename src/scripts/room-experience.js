@@ -68,7 +68,7 @@ export function initRoomExperience() {
         const entry = Math.min(1, scroll / Math.max(1, intro));
         const down = Math.max(0, Math.min(pageHeight - height, scroll - intro));
         const depth = reduced.matches ? 0 : entry * distance * .28;
-        camera.position.set(lateral, pageHeight / 2 - height / 2 - down, (distance - depth) / zoom).add(pan);
+        camera.position.set(lateral, pageHeight / 2 - height / 2 - down, (distance + depth) / zoom).add(pan);
         camera.rotation.set(pitch, yaw, 0, 'YXZ');
         const separation = reduced.matches ? 0 : Math.min(1, Math.hypot(yaw, pitch) / .35);
         page.classList.toggle('is-spatial', separation > .001);
@@ -131,7 +131,7 @@ export function initRoomExperience() {
           pitch = Math.max(-Math.PI * .48, Math.min(Math.PI * .48, pitch - dy * .004));
         } else {
           // Pan along the camera's own right and up axes, including its rotation.
-          const unitsPerPixel = 2 * Math.max(camera.near, (distance - (reduced.matches ? 0 : Math.min(1, room.scrollTop / Math.max(1, intro)) * distance * .28)) / zoom) * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / height;
+          const unitsPerPixel = 2 * Math.max(camera.near, (distance + (reduced.matches ? 0 : Math.min(1, room.scrollTop / Math.max(1, intro)) * distance * .28)) / zoom) * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / height;
           pan.add(new THREE.Vector3(-dx * unitsPerPixel, dy * unitsPerPixel, 0).applyQuaternion(camera.quaternion));
         }
         render();
