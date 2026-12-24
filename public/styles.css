@@ -1701,8 +1701,10 @@ main.container .section > h2 {
 [data-theme="light"] .room-page.is-spatial .room-photo-original { display: none; }
 [data-theme="light"] .room-page.is-spatial .room-photo-light {
   display: block;
-  mix-blend-mode: normal;
-  filter: grayscale(1) sepia(.35) brightness(.95) url(#room-portrait-feather);
+  /* Blend into the paper tone while retaining facial detail and the feathered edge. */
+  mix-blend-mode: multiply;
+  opacity: .88;
+  filter: grayscale(1) sepia(.35) contrast(.88) brightness(.98) url(#room-portrait-feather);
   /* Keep the face clear while feathering the shoulders and lower crop. */
   -webkit-mask-image: radial-gradient(ellipse 80% 75% at 50% 20%, #000 60%, transparent 100%);
   mask-image: radial-gradient(ellipse 80% 75% at 50% 20%, #000 60%, transparent 100%);
