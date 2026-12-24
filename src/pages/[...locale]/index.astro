@@ -18,12 +18,19 @@ const cvPdf = cvPdfPath(locale);
   <main id="main" tabindex="-1">
     <header class="hero" id="home" data-hero-depth>
       <img
-        class="hero-photo"
+        class="hero-photo hero-photo--dark"
         src="/img/dbh-wall.jpg"
         alt={t.hero.portraitAlt}
         width="1920"
         height="1080"
         fetchpriority="high"
+      />
+      <img
+        class="hero-photo hero-photo--light"
+        src="/img/dbh-portrait-ink.webp"
+        alt={t.hero.portraitAlt}
+        width="1920"
+        height="900"
       />
       <div class="container hero-inner">
         <div class="hero-copy">
