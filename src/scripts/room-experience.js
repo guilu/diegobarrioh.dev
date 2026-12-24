@@ -34,6 +34,17 @@ export function initRoomExperience() {
       if (current !== generation) return;
       const page = document.createElement('div'); page.className = 'room-page';
       const navCopy = nav.cloneNode(true), mainCopy = main.cloneNode(true);
+      // A local background lets the original lighten blend work in the CSS3D
+      // layer, which cannot blend directly with the separate WebGL canvas.
+      const portrait = mainCopy.querySelector('.hero-photo');
+      if (portrait) {
+        const surface = document.createElement('div');
+        surface.className = 'hero-photo room-photo-surface';
+        const photo = portrait.cloneNode(true);
+        photo.className = 'room-photo-image';
+        surface.appendChild(photo);
+        portrait.after(surface);
+      }
       mainCopy.querySelectorAll('.reveal').forEach((el) => el.classList.add('in'));
       const targets = new Map();
       [navCopy, mainCopy].forEach((copy) => {
@@ -72,7 +83,7 @@ export function initRoomExperience() {
         const down = Math.max(0, Math.min(pageHeight - height, scroll - intro));
         const depth = reveal * distance * .40;
         const viewYaw = yaw - reveal * .13;
-        camera.position.set(lateral + reveal * width * .04, pageHeight / 2 - height / 2 - down, (distance + depth) / zoom).add(pan);
+        camera.position.set(lateral + reveal * width * .18, pageHeight / 2 - height / 2 - down, (distance + depth) / zoom).add(pan);
         camera.rotation.set(pitch, viewYaw, 0, 'YXZ');
         const separation = reduced.matches ? 0 : Math.min(1, Math.hypot(viewYaw, pitch) / .35);
         page.classList.toggle('is-spatial', separation > .001);
