@@ -42,6 +42,7 @@ const cvPdf = cvPdfPath(locale);
               {t.hero.cvAction}
             </a>
             <a class="btn" href="#contact">{t.hero.contactAction}</a>
+            <button class="btn" type="button" data-room-open>{locale === "es" ? "Explorar en 3D" : "Explore in 3D"}</button>
           </div>
         </div>
       </div>
@@ -189,6 +190,21 @@ const cvPdf = cvPdfPath(locale);
       </footer>
     </section>
   </main>
+  <section class="room-experience" data-room hidden aria-label={locale === "es" ? "Experiencia 3D" : "3D experience"}>
+    <div class="room-sticky">
+      <div class="room-canvas" data-room-canvas aria-hidden="true"></div>
+      <div class="room-overlay">
+        <p>{locale === "es" ? "UN ESPACIO POR EXPLORAR" : "A SPACE TO EXPLORE"}</p>
+        <h2>{locale === "es" ? "Bienvenido a mi mundo" : "Welcome to my world"}</h2>
+        <p data-room-status aria-live="polite">{locale === "es" ? "Desplázate para entrar" : "Scroll to enter"}</p>
+      </div>
+      <button class="room-close" type="button" data-room-close>{locale === "es" ? "Cerrar experiencia" : "Close experience"}</button>
+    </div>
+  </section>
+  <script>
+    import { initRoomExperience } from "../../scripts/room-experience.js";
+    initRoomExperience();
+  </script>
   <script>
     import { initHeroDepth } from "../../scripts/hero-depth.js";
     initHeroDepth({ window, document });

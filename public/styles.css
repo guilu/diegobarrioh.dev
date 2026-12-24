@@ -1654,3 +1654,13 @@ main.container .section > h2 {
     page-break-inside: avoid;
   }
 }
+
+/* Optional immersive prototype; the normal page stays in place underneath. */
+.room-experience[hidden] { display: none; }
+.room-experience { position: fixed; inset: 0; z-index: 1000; overflow-y: auto; overscroll-behavior: contain; background: #101117; color: white; }
+.room-experience::after { content: ""; display: block; height: 190vh; }
+.room-sticky { position: sticky; top: 0; height: 100vh; height: 100dvh; overflow: hidden; }
+.room-canvas, .room-canvas canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.room-overlay { position: absolute; z-index: 1; bottom: 8%; left: 7%; max-width: 80%; text-shadow: 0 2px 12px #000; pointer-events: none; }
+.room-overlay h2 { font-size: clamp(2rem, 5vw, 4rem); margin: .3em 0; }
+.room-close { position: absolute; z-index: 2; top: 1.5rem; right: 1.5rem; color: white; background: #15151bd9; border: 1px solid #ffffff99; border-radius: 100px; padding: .8rem 1.2rem; cursor: pointer; }
