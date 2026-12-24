@@ -33,6 +33,9 @@ export function initRoomExperience() {
       const [THREE, css3d] = await Promise.all([import('three'), import('three/addons/renderers/CSS3DRenderer.js')]);
       if (current !== generation) return;
       const page = document.createElement('div'); page.className = 'room-page';
+      // In the light theme, turn the portrait's black backdrop transparent
+      // while keeping the photo itself as a dark, warm-toned image.
+      page.insertAdjacentHTML('beforeend', `<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" style="position:absolute;pointer-events:none"><filter id="room-light-portrait" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".48 0 0 0 0  0 .48 0 0 0  0 0 .48 0 0  .2126 .7152 .0722 0 0" /></filter></svg>`);
       const navCopy = nav.cloneNode(true), mainCopy = main.cloneNode(true);
       // A local background lets the original lighten blend work in the CSS3D
       // layer, which cannot blend directly with the separate WebGL canvas.
