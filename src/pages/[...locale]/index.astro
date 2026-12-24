@@ -196,8 +196,10 @@ const cvPdf = cvPdfPath(locale);
       <div class="room-stage" data-room-stage></div>
       <div class="room-controls">
         <p data-room-status aria-live="polite">{locale === "es" ? "Desplázate para explorar" : "Scroll to explore"}</p>
+        <button type="button" data-room-left aria-label={locale === "es" ? "Mover a la izquierda" : "Move left"}>←</button>
         <button type="button" data-room-back>{locale === "es" ? "Volver" : "Back"}</button>
         <button type="button" data-room-forward>{locale === "es" ? "Avanzar" : "Forward"}</button>
+        <button type="button" data-room-right aria-label={locale === "es" ? "Mover a la derecha" : "Move right"}>→</button>
       </div>
       <button class="room-close" type="button" data-room-close>{locale === "es" ? "Cerrar experiencia" : "Close experience"}</button>
     </div>

@@ -1655,23 +1655,19 @@ main.container .section > h2 {
   }
 }
 
-/* Optional immersive prototype; the normal page stays in place underneath. */
+/* The whole page is a vertical wall in the optional 3D experience. */
 .room-experience[hidden] { display: none; }
-.room-experience { position: fixed; inset: 0; z-index: 1000; overflow-y: auto; overscroll-behavior: contain; background: #101117; color: white; }
-.room-experience::after { content: ""; display: block; height: 190vh; }
+.room-experience { position: fixed; inset: 0; z-index: 1000; overflow-y: auto; overscroll-behavior: contain; background: var(--bg); color: var(--ink); }
+.room-experience::after { content: ""; display: block; height: var(--room-travel, 100vh); }
 .room-sticky { position: sticky; top: 0; height: 100vh; height: 100dvh; overflow: hidden; }
-.room-canvas, .room-canvas canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.room-overlay { position: absolute; z-index: 1; bottom: 8%; left: 7%; max-width: 80%; text-shadow: 0 2px 12px #000; pointer-events: none; }
-.room-overlay h2 { font-size: clamp(2rem, 5vw, 4rem); margin: .3em 0; }
-.room-close { position: absolute; z-index: 2; top: 1.5rem; right: 1.5rem; color: white; background: #15151bd9; border: 1px solid #ffffff99; border-radius: 100px; padding: .8rem 1.2rem; cursor: pointer; }
-
-/* The original hero stays composed on one frontal plane at entry. */
-.room-stage { position: absolute; inset: 0; perspective: 1100px; perspective-origin: 50% 50%; overflow: hidden; }
-.room-stage .hero { height: 100%; margin: 0; padding-top: var(--nav-h); background: transparent; overflow: visible; transform-style: preserve-3d; }
-.room-stage .hero-inner, .room-stage .hero-copy { transform-style: preserve-3d; }
-.room-stage .hero-photo, .room-stage .hero-status, .room-stage h1, .room-stage .hero-lead, .room-stage .hero-actions { will-change: transform; backface-visibility: hidden; }
-.room-stage .hero-photo { mix-blend-mode: normal; }
-.room-controls { position: absolute; z-index: 4; left: 1.5rem; bottom: 1.5rem; display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; color: white; text-shadow: 0 1px 5px #000; }
-.room-controls p { margin-right: .4rem; }
-.room-controls button { border: 1px solid #ffffff99; border-radius: 100px; background: #15151bd9; color: white; padding: .65rem 1rem; cursor: pointer; }
-@media (max-width: 720px) { .room-stage .hero { padding-top: 40px; } .room-controls p { flex-basis: 100%; } }
+.room-canvas, .room-canvas canvas, .room-stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.room-canvas { pointer-events: none; }
+.room-stage { overflow: hidden; }
+.room-page { background: var(--bg); color: var(--ink); transform-style: preserve-3d; }
+.room-page .reveal { opacity: 1; transform: none; }
+.room-page .hero.has-depth .hero-photo, .room-page .hero.has-depth .depth { transform: none; opacity: 1; }
+.room-close { position: absolute; z-index: 4; top: 1.5rem; right: 1.5rem; color: var(--band-ink); background: var(--band); border: 1px solid var(--band-mute); border-radius: 100px; padding: .8rem 1.2rem; cursor: pointer; }
+.room-controls { position: absolute; z-index: 4; left: 1.5rem; bottom: 1.5rem; display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; color: var(--band-ink); text-shadow: 0 1px 5px #000; }
+.room-controls p { margin-right: .4rem; background: var(--band); padding: .4rem .7rem; border-radius: 1rem; }
+.room-controls button { border: 1px solid var(--band-mute); border-radius: 100px; background: var(--band); color: var(--band-ink); padding: .65rem 1rem; cursor: pointer; }
+@media (max-width: 720px) { .room-controls p { flex-basis: 100%; } }
