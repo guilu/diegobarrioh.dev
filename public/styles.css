@@ -1696,10 +1696,12 @@ main.container .section > h2 {
 @media (min-width: 721px) and (max-width: 1100px) { .room-photo-image { object-position: 42% 35%; } }
 @media (max-width: 720px) { .room-photo-image { object-position: 50% 20%; } }
 
-/* The original portrait relies on lighten against a dark background. On the
-   light spatial background, derive transparency from its luminance instead. */
-[data-theme="light"] .room-page.is-spatial .room-photo-image {
+/* A separate transparent portrait keeps dark details on a light background. */
+.room-page .room-photo-light { display: none; }
+[data-theme="light"] .room-page.is-spatial .room-photo-original { display: none; }
+[data-theme="light"] .room-page.is-spatial .room-photo-light {
+  display: block;
   mix-blend-mode: normal;
-  filter: grayscale(1) sepia(.35) brightness(.95) url(#room-light-portrait);
+  filter: grayscale(1) sepia(.35) brightness(.95);
 }
 .room-page.is-spatial .nav .btn.nav-cv { background: var(--ink); color: var(--bg); }
