@@ -1696,17 +1696,17 @@ main.container .section > h2 {
 @media (min-width: 721px) and (max-width: 1100px) { .room-photo-image { object-position: 42% 35%; } }
 @media (max-width: 720px) { .room-photo-image { object-position: 50% 20%; } }
 
-/* A separate transparent portrait keeps dark details on a light background. */
+/* Light theme: the dark theme in reverse. There the shadows sink into the
+   background and the light parts stay; here the light parts are bare paper and
+   the shadows are printed in --ink. The file is a single ink colour whose alpha
+   is the darkness of the photo, so it needs no blend, filter or mask. It is cut
+   flat at the chest, so the figure rests on the line above the metrics. */
 .room-page .room-photo-light { display: none; }
 [data-theme="light"] .room-page.is-spatial .room-photo-original { display: none; }
-[data-theme="light"] .room-page.is-spatial .room-photo-light {
-  display: block;
-  /* Blend into the paper tone while retaining facial detail and the feathered edge. */
-  mix-blend-mode: multiply;
-  opacity: .88;
-  filter: grayscale(1) sepia(.35) contrast(.88) brightness(.98) url(#room-portrait-feather);
-  /* Keep the face clear while feathering the shoulders and lower crop. */
-  -webkit-mask-image: radial-gradient(ellipse 80% 75% at 50% 20%, #000 60%, transparent 100%);
-  mask-image: radial-gradient(ellipse 80% 75% at 50% 20%, #000 60%, transparent 100%);
-}
+[data-theme="light"] .room-page.is-spatial .room-photo-surface { background: transparent; transform: none; -webkit-mask-image: none; mask-image: none; }
+[data-theme="light"] .room-page.is-spatial .room-photo-light { display: block; object-position: 55% 100%; mix-blend-mode: normal; filter: none; transform: scale(.92); transform-origin: 50% 100%; }
+/* The dark theme already has this line; a shadow draws it without moving the layout. */
+[data-theme="light"] .room-page.is-spatial .hero-metrics { box-shadow: 0 -1px 0 var(--line); }
+@media (max-width: 1100px) { [data-theme="light"] .room-page.is-spatial .room-photo-light { object-position: 50% 100%; } }
+@media (max-width: 720px) { [data-theme="light"] .room-page.is-spatial .room-photo-light { transform: none; } }
 .room-page.is-spatial .nav .btn.nav-cv { background: var(--ink); color: var(--bg); }

@@ -33,8 +33,6 @@ export function initRoomExperience() {
       const [THREE, css3d] = await Promise.all([import('three'), import('three/addons/renderers/CSS3DRenderer.js')]);
       if (current !== generation) return;
       const page = document.createElement('div'); page.className = 'room-page';
-      // Feather only the cutout's alpha edge; keep facial details in focus.
-      page.insertAdjacentHTML('beforeend', `<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" style="position:absolute;pointer-events:none"><filter id="room-portrait-feather" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feGaussianBlur in="SourceAlpha" stdDeviation="14" result="softEdge"/><feComposite in="SourceGraphic" in2="softEdge" operator="in"/></filter></svg>`);
       const navCopy = nav.cloneNode(true), mainCopy = main.cloneNode(true);
       // A local background lets the original lighten blend work in the CSS3D
       // layer, which cannot blend directly with the separate WebGL canvas.
@@ -46,7 +44,7 @@ export function initRoomExperience() {
         photo.className = 'room-photo-image room-photo-original';
         const lightPhoto = photo.cloneNode(true);
         lightPhoto.className = 'room-photo-image room-photo-light';
-        lightPhoto.src = '/img/dbh-portrait-transparent.png';
+        lightPhoto.src = '/img/dbh-portrait-ink.webp';
         surface.append(photo, lightPhoto);
         portrait.after(surface);
       }
