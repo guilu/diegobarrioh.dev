@@ -1684,3 +1684,6 @@ main.container .section > h2 {
 .room-page.is-spatial .hero.has-depth h1.depth { transform: translateZ(calc(var(--room-text-depth, 0) * 100px)); }
 .room-page.is-spatial .hero.has-depth p.depth { transform: translateZ(calc(var(--room-text-depth, 0) * 35px)); }
 .room-page.is-spatial .hero.has-depth .hero-actions.depth { transform: translateZ(calc(var(--room-text-depth, 0) * 55px)); }
+/* The spatial view uses the page's background, so primary buttons must use its contrasting text color in both themes. */
+.room-page.is-spatial .contact .btn.primary,
+.room-page.is-spatial .hero .btn.primary { color: var(--bg); }
