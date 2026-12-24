@@ -25,7 +25,7 @@ export function initRoomExperience() {
     const current = ++generation;
     previousOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden';
     room.hidden = false; room.scrollTop = 0; close.focus();
-    status.textContent = es ? 'Desplázate para entrar y recorrer la web' : 'Scroll to enter and explore the site';
+    status.textContent = es ? 'Scroll: recorrer · Arrastrar: rotar · Botón derecho: desplazar' : 'Scroll: explore · Drag: rotate · Right drag: pan';
     let renderer;
     try {
       const [THREE, css3d] = await Promise.all([import('three'), import('three/addons/renderers/CSS3DRenderer.js')]);
@@ -52,6 +52,8 @@ export function initRoomExperience() {
       const geometries = [], materials = [];
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
       let width = 0, height = 0, pageHeight = 0, distance = 0, intro = 0, lateral = 0, wallGroup;
+      let yaw = 0, pitch = 0, drag = null, suppressClick = false;
+      const pan = new THREE.Vector3();
       function panel(w, h, color, x, y, z, ry = 0, rx = 0) {
         const geometry = new THREE.PlaneGeometry(w, h), material = new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide });
         geometries.push(geometry); materials.push(material);
@@ -66,8 +68,8 @@ export function initRoomExperience() {
         const entry = Math.min(1, scroll / Math.max(1, intro));
         const down = Math.max(0, Math.min(pageHeight - height, scroll - intro));
         const depth = reduced.matches ? 0 : entry * distance * .28;
-        camera.position.set(lateral, pageHeight / 2 - height / 2 - down, distance - depth);
-        camera.rotation.set(0, 0, 0);
+        camera.position.set(lateral, pageHeight / 2 - height / 2 - down, distance - depth).add(pan);
+        camera.rotation.set(pitch, yaw, 0, 'YXZ');
         renderer.render(scene, camera); cssRenderer.render(cssScene, camera);
       }
       function resize() {
@@ -93,6 +95,52 @@ export function initRoomExperience() {
       const onBack = () => scrollBy(-1), onForward = () => scrollBy(1);
       const onLeft = () => { lateral = Math.max(-width * .5, lateral - width * .15); render(); };
       const onRight = () => { lateral = Math.min(width * .5, lateral + width * .15); render(); };
+      // Capture only after a real drag, so a normal click still reaches links.
+      const pointerDown = (event) => {
+        if (event.pointerType !== 'mouse' || (event.button !== 0 && event.button !== 2)) return;
+        drag = { id: event.pointerId, button: event.button, startX: event.clientX, startY: event.clientY, x: event.clientX, y: event.clientY, active: false };
+      };
+      const pointerMove = (event) => {
+        if (!drag || drag.id !== event.pointerId) return;
+        if (!drag.active && Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < 5) return;
+        if (!drag.active) {
+          drag.active = true;
+          stage.setPointerCapture(event.pointerId);
+          stage.classList.add('is-dragging');
+        }
+        event.preventDefault();
+        const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
+        drag.x = event.clientX; drag.y = event.clientY;
+        if (drag.button === 0) {
+          yaw -= dx * .004;
+          pitch = Math.max(-Math.PI * .48, Math.min(Math.PI * .48, pitch - dy * .004));
+        } else {
+          // Pan along the camera's own right and up axes, including its rotation.
+          const unitsPerPixel = 2 * (distance - (reduced.matches ? 0 : Math.min(1, room.scrollTop / Math.max(1, intro)) * distance * .28)) * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / height;
+          pan.add(new THREE.Vector3(-dx * unitsPerPixel, dy * unitsPerPixel, 0).applyQuaternion(camera.quaternion));
+        }
+        render();
+      };
+      const pointerEnd = (event) => {
+        if (!drag || drag.id !== event.pointerId) return;
+        if (drag.active && drag.button === 0) {
+          suppressClick = true;
+          setTimeout(() => { suppressClick = false; }, 0);
+        }
+        if (stage.hasPointerCapture(event.pointerId)) stage.releasePointerCapture(event.pointerId);
+        stage.classList.remove('is-dragging'); drag = null;
+      };
+      const preventDragClick = (event) => {
+        if (!suppressClick) return;
+        suppressClick = false; event.preventDefault(); event.stopImmediatePropagation();
+      };
+      const contextMenu = (event) => event.preventDefault();
+      stage.addEventListener('pointerdown', pointerDown);
+      window.addEventListener('pointermove', pointerMove);
+      window.addEventListener('pointerup', pointerEnd);
+      window.addEventListener('pointercancel', pointerEnd);
+      stage.addEventListener('click', preventDragClick, true);
+      stage.addEventListener('contextmenu', contextMenu);
       const click = (event) => {
         const target = event.target;
         const menu = target.closest('[data-menu-toggle]');
@@ -120,6 +168,10 @@ export function initRoomExperience() {
         page.removeEventListener('click', click); room.removeEventListener('scroll', render); window.removeEventListener('resize', resize);
         reduced.removeEventListener?.('change', render); controls.back.removeEventListener('click', onBack); controls.forward.removeEventListener('click', onForward);
         controls.left.removeEventListener('click', onLeft); controls.right.removeEventListener('click', onRight);
+        stage.removeEventListener('pointerdown', pointerDown); window.removeEventListener('pointermove', pointerMove);
+        window.removeEventListener('pointerup', pointerEnd); window.removeEventListener('pointercancel', pointerEnd);
+        stage.removeEventListener('click', preventDragClick, true); stage.removeEventListener('contextmenu', contextMenu);
+        stage.classList.remove('is-dragging');
         disposeWalls(); renderer.dispose(); renderer.domElement.remove(); cssRenderer.domElement.remove();
       };
       resize();

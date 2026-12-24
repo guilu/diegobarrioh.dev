@@ -1662,7 +1662,8 @@ main.container .section > h2 {
 .room-sticky { position: sticky; top: 0; height: 100vh; height: 100dvh; overflow: hidden; }
 .room-canvas, .room-canvas canvas, .room-stage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .room-canvas { pointer-events: none; }
-.room-stage { overflow: hidden; }
+.room-stage { overflow: hidden; cursor: grab; }
+.room-stage.is-dragging, .room-stage.is-dragging * { cursor: grabbing !important; user-select: none; }
 .room-page { background: var(--bg); color: var(--ink); transform-style: preserve-3d; }
 .room-page .reveal { opacity: 1; transform: none; }
 .room-page .hero.has-depth .hero-photo, .room-page .hero.has-depth .depth { transform: none; opacity: 1; }
