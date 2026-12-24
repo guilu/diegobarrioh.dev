@@ -1664,10 +1664,23 @@ main.container .section > h2 {
 .room-canvas { pointer-events: none; }
 .room-stage { overflow: hidden; cursor: grab; }
 .room-stage.is-dragging, .room-stage.is-dragging * { cursor: grabbing !important; user-select: none; }
-.room-page { background: var(--bg); color: var(--ink); transform-style: preserve-3d; }
+.room-page { background: transparent; color: var(--ink); transform-style: preserve-3d; }
 .room-page .reveal { opacity: 1; transform: none; }
 .room-close { position: absolute; z-index: 4; top: 1.5rem; right: 1.5rem; color: var(--band-ink); background: var(--band); border: 1px solid var(--band-mute); border-radius: 100px; padding: .8rem 1.2rem; cursor: pointer; }
 .room-controls { position: absolute; z-index: 4; left: 1.5rem; bottom: 1.5rem; display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; color: var(--band-ink); text-shadow: 0 1px 5px #000; }
 .room-controls p { margin-right: .4rem; background: var(--band); padding: .4rem .7rem; border-radius: 1rem; }
 .room-controls button { border: 1px solid var(--band-mute); border-radius: 100px; background: var(--band); color: var(--band-ink); padding: .65rem 1rem; cursor: pointer; }
 @media (max-width: 720px) { .room-controls p { flex-basis: 100%; } }
+
+/* Keep the composition frontal at rest; reveal separate text planes on rotation. */
+.room-page.is-spatial :where(*) { transform-style: preserve-3d; }
+.room-page.is-spatial .hero { overflow: visible; background: transparent; --band-ink: var(--ink); --band-ink-2: var(--ink-2); --band-mute: var(--mute); --band-accent: var(--accent); }
+.room-page.is-spatial .contact { background: transparent; --contact-ink: var(--ink); --contact-mute: var(--mute); --contact-line: var(--line); }
+.room-page.is-spatial .nav { background: transparent; backdrop-filter: none; -webkit-backdrop-filter: none; color: var(--ink); --nav-ink: var(--ink); --nav-mute: var(--mute); --nav-soft: var(--soft); --nav-accent: var(--accent); }
+.room-page.is-spatial :is(h1, h2) { transform: translateZ(calc(var(--room-text-depth, 0) * 100px)); }
+.room-page.is-spatial :is(h3, .tl-period) { transform: translateZ(calc(var(--room-text-depth, 0) * 65px)); }
+.room-page.is-spatial :is(p, .taglist) { transform: translateZ(calc(var(--room-text-depth, 0) * 35px)); }
+.room-page.is-spatial .hero-actions { transform: translateZ(calc(var(--room-text-depth, 0) * 55px)); }
+.room-page.is-spatial .hero.has-depth h1.depth { transform: translateZ(calc(var(--room-text-depth, 0) * 100px)); }
+.room-page.is-spatial .hero.has-depth p.depth { transform: translateZ(calc(var(--room-text-depth, 0) * 35px)); }
+.room-page.is-spatial .hero.has-depth .hero-actions.depth { transform: translateZ(calc(var(--room-text-depth, 0) * 55px)); }

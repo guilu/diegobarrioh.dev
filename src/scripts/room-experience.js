@@ -70,6 +70,9 @@ export function initRoomExperience() {
         const depth = reduced.matches ? 0 : entry * distance * .28;
         camera.position.set(lateral, pageHeight / 2 - height / 2 - down, (distance - depth) / zoom).add(pan);
         camera.rotation.set(pitch, yaw, 0, 'YXZ');
+        const separation = reduced.matches ? 0 : Math.min(1, Math.hypot(yaw, pitch) / .35);
+        page.classList.toggle('is-spatial', separation > .001);
+        page.style.setProperty('--room-text-depth', String(separation));
         renderer.render(scene, camera); cssRenderer.render(cssScene, camera);
       }
       function resize() {
@@ -87,13 +90,13 @@ export function initRoomExperience() {
         camera.aspect = width / height; camera.far = Math.max(100000, pageHeight * 4); camera.updateProjectionMatrix();
         renderer.setSize(width, height, false); cssRenderer.setSize(width, height);
         const root = getComputedStyle(document.documentElement);
-        const bg = root.getPropertyValue('--bg').trim(), soft = root.getPropertyValue('--soft').trim(), line = root.getPropertyValue('--line').trim();
+        const bg = root.getPropertyValue('--bg').trim();
         scene.background = new THREE.Color(bg); disposeWalls(); wallGroup = new THREE.Group(); scene.add(wallGroup);
         const roomWidth = width * 2.4, roomHeight = pageHeight + height, roomDepth = distance * 10;
-        panel(roomDepth, roomHeight, soft, -roomWidth / 2, 0, distance / 2, Math.PI / 2);
-        panel(roomDepth, roomHeight, soft, roomWidth / 2, 0, distance / 2, Math.PI / 2);
-        panel(roomWidth, roomDepth, line, 0, -roomHeight / 2, distance / 2, 0, Math.PI / 2);
-        panel(roomWidth, roomDepth, soft, 0, roomHeight / 2, distance / 2, 0, Math.PI / 2);
+        panel(roomDepth, roomHeight, bg, -roomWidth / 2, 0, distance / 2, Math.PI / 2);
+        panel(roomDepth, roomHeight, bg, roomWidth / 2, 0, distance / 2, Math.PI / 2);
+        panel(roomWidth, roomDepth, bg, 0, -roomHeight / 2, distance / 2, 0, Math.PI / 2);
+        panel(roomWidth, roomDepth, bg, 0, roomHeight / 2, distance / 2, 0, Math.PI / 2);
         render();
       }
       const scrollBy = (n) => room.scrollBy({ top: n * height * .65, behavior: reduced.matches ? 'instant' : 'smooth' });
