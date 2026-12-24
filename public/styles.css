@@ -1666,7 +1666,6 @@ main.container .section > h2 {
 .room-stage.is-dragging, .room-stage.is-dragging * { cursor: grabbing !important; user-select: none; }
 .room-page { background: var(--bg); color: var(--ink); transform-style: preserve-3d; }
 .room-page .reveal { opacity: 1; transform: none; }
-.room-page .hero.has-depth .hero-photo, .room-page .hero.has-depth .depth { transform: none; opacity: 1; }
 .room-close { position: absolute; z-index: 4; top: 1.5rem; right: 1.5rem; color: var(--band-ink); background: var(--band); border: 1px solid var(--band-mute); border-radius: 100px; padding: .8rem 1.2rem; cursor: pointer; }
 .room-controls { position: absolute; z-index: 4; left: 1.5rem; bottom: 1.5rem; display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; color: var(--band-ink); text-shadow: 0 1px 5px #000; }
 .room-controls p { margin-right: .4rem; background: var(--band); padding: .4rem .7rem; border-radius: 1rem; }

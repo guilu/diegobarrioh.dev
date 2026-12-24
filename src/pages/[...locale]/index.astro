@@ -200,6 +200,9 @@ const cvPdf = cvPdfPath(locale);
         <button type="button" data-room-back>{locale === "es" ? "Volver" : "Back"}</button>
         <button type="button" data-room-forward>{locale === "es" ? "Avanzar" : "Forward"}</button>
         <button type="button" data-room-right aria-label={locale === "es" ? "Mover a la derecha" : "Move right"}>→</button>
+        <button type="button" data-room-zoom-out aria-label={locale === "es" ? "Alejar" : "Zoom out"}>−</button>
+        <button type="button" data-room-zoom-in aria-label={locale === "es" ? "Acercar" : "Zoom in"}>+</button>
+        <button type="button" data-room-reset>{locale === "es" ? "Reiniciar vista" : "Reset view"}</button>
       </div>
       <button class="room-close" type="button" data-room-close>{locale === "es" ? "Cerrar experiencia" : "Close experience"}</button>
     </div>

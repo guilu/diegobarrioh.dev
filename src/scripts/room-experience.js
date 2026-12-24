@@ -10,6 +10,8 @@ export function initRoomExperience() {
   const controls = {
     back: document.querySelector('[data-room-back]'), forward: document.querySelector('[data-room-forward]'),
     left: document.querySelector('[data-room-left]'), right: document.querySelector('[data-room-right]'),
+    zoomIn: document.querySelector('[data-room-zoom-in]'), zoomOut: document.querySelector('[data-room-zoom-out]'),
+    reset: document.querySelector('[data-room-reset]'),
   };
   if (!open || !room || !close || !container || !stage || !status || !main || !nav || Object.values(controls).some((item) => !item)) return;
   const es = document.documentElement.lang.startsWith('es');
@@ -24,7 +26,7 @@ export function initRoomExperience() {
   open.addEventListener('click', async () => {
     const current = ++generation;
     previousOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden';
-    room.hidden = false; room.scrollTop = 0; close.focus();
+    room.hidden = false; room.scrollTop = 0; close.focus({ preventScroll: true });
     status.textContent = es ? 'Scroll: recorrer · Arrastrar: rotar · Botón derecho: desplazar' : 'Scroll: explore · Drag: rotate · Right drag: pan';
     let renderer;
     try {
@@ -32,9 +34,7 @@ export function initRoomExperience() {
       if (current !== generation) return;
       const page = document.createElement('div'); page.className = 'room-page';
       const navCopy = nav.cloneNode(true), mainCopy = main.cloneNode(true);
-      mainCopy.querySelector('[data-room-open]')?.remove();
       mainCopy.querySelectorAll('.reveal').forEach((el) => el.classList.add('in'));
-      mainCopy.querySelector('[data-hero-depth]')?.classList.remove('has-depth');
       const targets = new Map();
       [navCopy, mainCopy].forEach((copy) => {
         if (copy.id) { targets.set(copy.id, copy); copy.removeAttribute('id'); }
@@ -52,7 +52,7 @@ export function initRoomExperience() {
       const geometries = [], materials = [];
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
       let width = 0, height = 0, pageHeight = 0, distance = 0, intro = 0, lateral = 0, wallGroup;
-      let yaw = 0, pitch = 0, drag = null, suppressClick = false;
+      let yaw = 0, pitch = 0, zoom = 1, drag = null, suppressClick = false;
       const pan = new THREE.Vector3();
       function panel(w, h, color, x, y, z, ry = 0, rx = 0) {
         const geometry = new THREE.PlaneGeometry(w, h), material = new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide });
@@ -68,14 +68,19 @@ export function initRoomExperience() {
         const entry = Math.min(1, scroll / Math.max(1, intro));
         const down = Math.max(0, Math.min(pageHeight - height, scroll - intro));
         const depth = reduced.matches ? 0 : entry * distance * .28;
-        camera.position.set(lateral, pageHeight / 2 - height / 2 - down, distance - depth).add(pan);
+        camera.position.set(lateral, pageHeight / 2 - height / 2 - down, (distance - depth) / zoom).add(pan);
         camera.rotation.set(pitch, yaw, 0, 'YXZ');
         renderer.render(scene, camera); cssRenderer.render(cssScene, camera);
       }
       function resize() {
         width = stage.clientWidth; height = stage.clientHeight;
         if (!width || !height) return;
-        page.style.width = `${width}px`; pageHeight = Math.max(height, page.offsetHeight);
+        page.style.width = `${width}px`;
+        // CSS3DRenderer attaches objects during render. Measure only after the
+        // cloned page is in the DOM, otherwise its height is zero on first entry.
+        cssRenderer.setSize(width, height);
+        cssRenderer.render(cssScene, camera);
+        pageHeight = Math.max(height, page.offsetHeight);
         distance = height / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
         intro = height * .8;
         room.style.setProperty('--room-travel', `${intro + Math.max(0, pageHeight - height)}px`);
@@ -84,7 +89,7 @@ export function initRoomExperience() {
         const root = getComputedStyle(document.documentElement);
         const bg = root.getPropertyValue('--bg').trim(), soft = root.getPropertyValue('--soft').trim(), line = root.getPropertyValue('--line').trim();
         scene.background = new THREE.Color(bg); disposeWalls(); wallGroup = new THREE.Group(); scene.add(wallGroup);
-        const roomWidth = width * 2.4, roomHeight = pageHeight + height, roomDepth = distance * 3;
+        const roomWidth = width * 2.4, roomHeight = pageHeight + height, roomDepth = distance * 10;
         panel(roomDepth, roomHeight, soft, -roomWidth / 2, 0, distance / 2, Math.PI / 2);
         panel(roomDepth, roomHeight, soft, roomWidth / 2, 0, distance / 2, Math.PI / 2);
         panel(roomWidth, roomDepth, line, 0, -roomHeight / 2, distance / 2, 0, Math.PI / 2);
@@ -95,6 +100,13 @@ export function initRoomExperience() {
       const onBack = () => scrollBy(-1), onForward = () => scrollBy(1);
       const onLeft = () => { lateral = Math.max(-width * .5, lateral - width * .15); render(); };
       const onRight = () => { lateral = Math.min(width * .5, lateral + width * .15); render(); };
+      const onZoomIn = () => { zoom = Math.min(5, zoom * 1.3); render(); };
+      const onZoomOut = () => { zoom = Math.max(.25, zoom / 1.3); render(); };
+      const onReset = () => {
+        yaw = 0; pitch = 0; zoom = 1; lateral = 0; pan.set(0, 0, 0);
+        room.scrollTo({ top: 0, behavior: 'instant' });
+        render();
+      };
       // Capture only after a real drag, so a normal click still reaches links.
       const pointerDown = (event) => {
         if (event.pointerType !== 'mouse' || (event.button !== 0 && event.button !== 2)) return;
@@ -116,7 +128,7 @@ export function initRoomExperience() {
           pitch = Math.max(-Math.PI * .48, Math.min(Math.PI * .48, pitch - dy * .004));
         } else {
           // Pan along the camera's own right and up axes, including its rotation.
-          const unitsPerPixel = 2 * (distance - (reduced.matches ? 0 : Math.min(1, room.scrollTop / Math.max(1, intro)) * distance * .28)) * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / height;
+          const unitsPerPixel = 2 * Math.max(camera.near, (distance - (reduced.matches ? 0 : Math.min(1, room.scrollTop / Math.max(1, intro)) * distance * .28)) / zoom) * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / height;
           pan.add(new THREE.Vector3(-dx * unitsPerPixel, dy * unitsPerPixel, 0).applyQuaternion(camera.quaternion));
         }
         render();
@@ -143,6 +155,7 @@ export function initRoomExperience() {
       stage.addEventListener('contextmenu', contextMenu);
       const click = (event) => {
         const target = event.target;
+        if (target.closest('[data-room-open]')) { onReset(); return; }
         const menu = target.closest('[data-menu-toggle]');
         if (menu) { const expanded = navCopy.classList.toggle('is-open'); menu.setAttribute('aria-expanded', String(expanded)); return; }
         const theme = target.closest('[data-theme-option]');
@@ -164,10 +177,14 @@ export function initRoomExperience() {
       window.addEventListener('resize', resize); reduced.addEventListener?.('change', render);
       controls.back.addEventListener('click', onBack); controls.forward.addEventListener('click', onForward);
       controls.left.addEventListener('click', onLeft); controls.right.addEventListener('click', onRight);
+      controls.zoomIn.addEventListener('click', onZoomIn); controls.zoomOut.addEventListener('click', onZoomOut);
+      controls.reset.addEventListener('click', onReset);
       cleanup = () => {
         page.removeEventListener('click', click); room.removeEventListener('scroll', render); window.removeEventListener('resize', resize);
         reduced.removeEventListener?.('change', render); controls.back.removeEventListener('click', onBack); controls.forward.removeEventListener('click', onForward);
         controls.left.removeEventListener('click', onLeft); controls.right.removeEventListener('click', onRight);
+        controls.zoomIn.removeEventListener('click', onZoomIn); controls.zoomOut.removeEventListener('click', onZoomOut);
+        controls.reset.removeEventListener('click', onReset);
         stage.removeEventListener('pointerdown', pointerDown); window.removeEventListener('pointermove', pointerMove);
         window.removeEventListener('pointerup', pointerEnd); window.removeEventListener('pointercancel', pointerEnd);
         stage.removeEventListener('click', preventDragClick, true); stage.removeEventListener('contextmenu', contextMenu);
