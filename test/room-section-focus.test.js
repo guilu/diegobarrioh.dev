@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
-import { sectionFocusWeights } from '../src/scripts/room-section-focus.js';
+import { maxFocusedViewTop, sectionFocusWeights } from '../src/scripts/room-section-focus.js';
 
 const viewportHeight = 800;
 const sections = [
@@ -27,4 +27,21 @@ test('empty or invalid layouts do not create focus', () => {
   assert.deepEqual(sectionFocusWeights([], 0, 800), []);
   assert.deepEqual(sectionFocusWeights(sections, 0, 0), [0, 0]);
   assert.deepEqual(sectionFocusWeights([{ sectionTop: 0, sectionHeight: 0 }], 0, 800), [0]);
+});
+
+
+test('a short final section can reach full focus at the end of the tour', () => {
+  const shortLast = [
+    { sectionTop: 0, sectionHeight: 1800 },
+    { sectionTop: 1800, sectionHeight: 200 },
+  ];
+  const naturalEnd = 2000 - viewportHeight;
+  assert.ok(sectionFocusWeights(shortLast, naturalEnd, viewportHeight)[1] < 1);
+  const end = maxFocusedViewTop(shortLast, 2000, viewportHeight);
+  assert.ok(end > naturalEnd);
+  assert.deepEqual(sectionFocusWeights(shortLast, end, viewportHeight), [0, 1]);
+});
+
+test('a tall final section retains its natural scroll length', () => {
+  assert.equal(maxFocusedViewTop(sections, 3500, viewportHeight), 2700);
 });

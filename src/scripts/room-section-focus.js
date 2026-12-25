@@ -39,3 +39,18 @@ export function sectionFocusWeights(sections, viewTop, viewportHeight) {
   weights[valid.at(-1).index] = 1;
   return weights;
 }
+
+// Leave enough travel for the reading line to complete the last transition,
+// including when the final section is shorter than the visible viewport.
+export function maxFocusedViewTop(sections, pageHeight, viewportHeight) {
+  const naturalEnd = Math.max(0, pageHeight - viewportHeight);
+  if (viewportHeight <= 0) return naturalEnd;
+  const valid = sections.filter((section) => section.sectionHeight > 0);
+  if (!valid.length) return naturalEnd;
+  const last = valid.at(-1);
+  const previous = valid.at(-2);
+  const focusEnd = previous
+    ? (previous.sectionTop + previous.sectionHeight + last.sectionTop) / 2 + Math.max(1, viewportHeight * .12)
+    : last.sectionTop + viewportHeight * .05;
+  return Math.max(naturalEnd, focusEnd - viewportHeight * .45);
+}

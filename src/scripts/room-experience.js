@@ -1,5 +1,5 @@
 import { hasRoomDragStarted } from "./room-pointer.js";
-import { sectionFocusWeights } from "./room-section-focus.js";
+import { maxFocusedViewTop, sectionFocusWeights } from "./room-section-focus.js";
 
 export function initRoomExperience() {
   const open = document.querySelector('[data-room-open]');
@@ -68,7 +68,7 @@ export function initRoomExperience() {
       const pageObject = new css3d.CSS3DObject(page); cssScene.add(pageObject);
       const geometries = [], materials = [];
       const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-      let width = 0, height = 0, pageHeight = 0, distance = 0, intro = 0, lateral = 0, wallGroup;
+      let width = 0, height = 0, pageHeight = 0, maxViewTop = 0, distance = 0, intro = 0, lateral = 0, wallGroup;
       let yaw = 0, pitch = 0, zoom = 1, drag = null, suppressClick = false;
       const pan = new THREE.Vector3();
       const sections = Array.from(mainCopy.querySelectorAll(':scope > section'));
@@ -120,7 +120,7 @@ export function initRoomExperience() {
         // Ease into the reference view: pull back, then look slightly right so
         // the page sits at an angle on the left while the vertical tour begins.
         const reveal = reduced.matches ? 0 : entry * entry * (3 - 2 * entry);
-        const down = Math.max(0, Math.min(pageHeight - height, scroll - intro));
+        const down = Math.max(0, Math.min(maxViewTop, scroll - intro));
         const depth = reveal * distance * .40;
         const viewYaw = yaw - reveal * .13;
         // Orbit around the point currently being explored, rather than turning
@@ -149,9 +149,10 @@ export function initRoomExperience() {
         cssRenderer.render(cssScene, camera);
         pageHeight = Math.max(height, page.offsetHeight);
         measureSections();
+        maxViewTop = maxFocusedViewTop(sectionLayout, pageHeight, height);
         distance = height / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
         intro = height * .8;
-        room.style.setProperty('--room-travel', `${intro + Math.max(0, pageHeight - height)}px`);
+        room.style.setProperty('--room-travel', `${intro + maxViewTop}px`);
         camera.aspect = width / height; camera.far = Math.max(100000, pageHeight * 4); camera.updateProjectionMatrix();
         renderer.setSize(width, height, false); cssRenderer.setSize(width, height);
         const root = getComputedStyle(document.documentElement);
