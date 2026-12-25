@@ -1,4 +1,5 @@
 import { hasRoomDragStarted } from "./room-pointer.js";
+import { sectionFocusWeight } from "./room-section-focus.js";
 
 export function initRoomExperience() {
   const open = document.querySelector('[data-room-open]');
@@ -70,6 +71,40 @@ export function initRoomExperience() {
       let width = 0, height = 0, pageHeight = 0, distance = 0, intro = 0, lateral = 0, wallGroup;
       let yaw = 0, pitch = 0, zoom = 1, drag = null, suppressClick = false;
       const pan = new THREE.Vector3();
+      const sections = Array.from(mainCopy.querySelectorAll(':scope > section'));
+      let sectionLayout = [];
+      // offsetTop is unaffected by 3D transforms, so remeasuring does not make
+      // the focus animation feed back into the scroll positions.
+      function offsetFromPage(element) {
+        let top = 0;
+        for (let node = element; node && node !== page; node = node.offsetParent) top += node.offsetTop || 0;
+        return top;
+      }
+      function measureSections() {
+        sectionLayout = sections.map((element) => ({ element, sectionTop: offsetFromPage(element), sectionHeight: element.offsetHeight }));
+      }
+      function focusSections(viewTop, reveal, viewYaw) {
+        const weights = sectionLayout.map((section) => reduced.matches ? 0 : reveal * sectionFocusWeight({ ...section, viewTop, viewportHeight: height }));
+        const total = weights.reduce((sum, weight) => sum + weight, 0);
+        const normalizer = Math.max(1, total);
+        const angle = Math.max(-.7, Math.min(.7, viewYaw));
+        const forward = Math.max(0, Math.min(camera.position.z * .28, distance * .45));
+        const centerX = Math.max(-width * .75, Math.min(width * .75, camera.position.x - Math.tan(angle) * (camera.position.z - forward)));
+        sectionLayout.forEach(({ element }, index) => {
+          const weight = weights[index] / normalizer;
+          if (weight < .001) {
+            element.style.transform = '';
+            element.style.zIndex = '';
+            element.style.willChange = '';
+            return;
+          }
+          // Every section keeps its layout position; only the active one moves
+          // toward the camera and turns to face it while the user scrolls.
+          element.style.transform = `translate3d(${(centerX * weight).toFixed(2)}px, 0, ${(forward * weight).toFixed(2)}px) rotateY(${(angle * weight).toFixed(4)}rad)`;
+          element.style.zIndex = '1';
+          element.style.willChange = 'transform';
+        });
+      }
       function panel(w, h, color, x, y, z, ry = 0, rx = 0) {
         const geometry = new THREE.PlaneGeometry(w, h), material = new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide });
         geometries.push(geometry); materials.push(material);
@@ -90,6 +125,7 @@ export function initRoomExperience() {
         const viewYaw = yaw - reveal * .13;
         camera.position.set(lateral + reveal * Math.max(0, width * .18 - 56), pageHeight / 2 - height / 2 - down, (distance + depth) / zoom).add(pan);
         camera.rotation.set(pitch, viewYaw, 0, 'YXZ');
+        focusSections(down, reveal, viewYaw);
         const separation = reduced.matches ? 0 : Math.min(1, Math.hypot(viewYaw, pitch) / .35);
         page.classList.toggle('is-spatial', separation > .001);
         page.style.setProperty('--room-text-depth', String(separation));
@@ -104,6 +140,7 @@ export function initRoomExperience() {
         cssRenderer.setSize(width, height);
         cssRenderer.render(cssScene, camera);
         pageHeight = Math.max(height, page.offsetHeight);
+        measureSections();
         distance = height / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
         intro = height * .8;
         room.style.setProperty('--room-travel', `${intro + Math.max(0, pageHeight - height)}px`);

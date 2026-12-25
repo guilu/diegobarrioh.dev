@@ -1785,3 +1785,6 @@ main.container .section > h2 {
 .room-page .toggle { height: 40px; padding: 0; gap: 0; }
 .room-page .toggle .opt { min-width: 40px; height: 40px; }
 .room-page .toggle .opt[aria-current="true"] { cursor: default; }
+
+/* Each section stays in document flow while its 3D transform changes. */
+.room-page main > section { position: relative; transform-style: preserve-3d; }
