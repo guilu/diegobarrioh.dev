@@ -1,5 +1,5 @@
 import { hasRoomDragStarted } from "./room-pointer.js";
-import { sectionFocusWeight } from "./room-section-focus.js";
+import { sectionFocusWeights } from "./room-section-focus.js";
 
 export function initRoomExperience() {
   const open = document.querySelector('[data-room-open]');
@@ -81,17 +81,17 @@ export function initRoomExperience() {
         return top;
       }
       function measureSections() {
-        sectionLayout = sections.map((element) => ({ element, sectionTop: offsetFromPage(element), sectionHeight: element.offsetHeight }));
+        sectionLayout = sections.map((element) => ({ element, sectionTop: offsetFromPage(element), sectionHeight: element.offsetHeight, contentWidth: element.querySelector('.container')?.offsetWidth || element.offsetWidth }));
       }
       function focusSections(viewTop, reveal, viewYaw) {
-        const weights = sectionLayout.map((section) => reduced.matches ? 0 : reveal * sectionFocusWeight({ ...section, viewTop, viewportHeight: height }));
-        const total = weights.reduce((sum, weight) => sum + weight, 0);
-        const normalizer = Math.max(1, total);
+        const weights = sectionFocusWeights(sectionLayout, viewTop, height);
         const angle = Math.max(-.7, Math.min(.7, viewYaw));
-        const forward = Math.max(0, Math.min(camera.position.z * .28, distance * .45));
-        const centerX = Math.max(-width * .75, Math.min(width * .75, camera.position.x - Math.tan(angle) * (camera.position.z - forward)));
-        sectionLayout.forEach(({ element }, index) => {
-          const weight = weights[index] / normalizer;
+        sectionLayout.forEach(({ element, contentWidth }, index) => {
+          const weight = reduced.matches ? 0 : reveal * weights[index];
+          // Bring the content nearer while keeping its full width on screen.
+          const maxForward = Math.max(0, camera.position.z - contentWidth * distance / (width * .94));
+          const forward = Math.max(0, Math.min(camera.position.z * .42, distance * .65, maxForward));
+          const centerX = Math.max(-width * .75, Math.min(width * .75, camera.position.x - Math.tan(angle) * (camera.position.z - forward)));
           if (weight < .001) {
             element.style.transform = '';
             element.style.zIndex = '';
