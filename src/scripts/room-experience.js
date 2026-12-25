@@ -86,7 +86,7 @@ export function initRoomExperience() {
         const down = Math.max(0, Math.min(pageHeight - height, scroll - intro));
         const depth = reveal * distance * .40;
         const viewYaw = yaw - reveal * .13;
-        camera.position.set(lateral + reveal * Math.max(0, width * .18 - 14), pageHeight / 2 - height / 2 - down, (distance + depth) / zoom).add(pan);
+        camera.position.set(lateral + reveal * Math.max(0, width * .18 - 56), pageHeight / 2 - height / 2 - down, (distance + depth) / zoom).add(pan);
         camera.rotation.set(pitch, viewYaw, 0, 'YXZ');
         const separation = reduced.matches ? 0 : Math.min(1, Math.hypot(viewYaw, pitch) / .35);
         page.classList.toggle('is-spatial', separation > .001);
