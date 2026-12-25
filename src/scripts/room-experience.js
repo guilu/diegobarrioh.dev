@@ -1,3 +1,5 @@
+import { hasRoomDragStarted } from "./room-pointer.js";
+
 export function initRoomExperience() {
   const open = document.querySelector('[data-room-open]');
   const room = document.querySelector('[data-room]');
@@ -131,11 +133,12 @@ export function initRoomExperience() {
       // Capture only after a real drag, so a normal click still reaches links.
       const pointerDown = (event) => {
         if (event.pointerType !== 'mouse' || (event.button !== 0 && event.button !== 2)) return;
-        drag = { id: event.pointerId, button: event.button, startX: event.clientX, startY: event.clientY, x: event.clientX, y: event.clientY, active: false };
+        const interactive = event.target instanceof Element && Boolean(event.target.closest('a[href], button, input, select, textarea, summary, [role=button]'));
+        drag = { id: event.pointerId, button: event.button, interactive, startX: event.clientX, startY: event.clientY, x: event.clientX, y: event.clientY, active: false };
       };
       const pointerMove = (event) => {
         if (!drag || drag.id !== event.pointerId) return;
-        if (!drag.active && Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < 5) return;
+        if (!drag.active && !hasRoomDragStarted(Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY), drag)) return;
         if (!drag.active) {
           drag.active = true;
           stage.setPointerCapture(event.pointerId);
@@ -182,7 +185,15 @@ export function initRoomExperience() {
         const menu = target.closest('[data-menu-toggle]');
         if (menu) { const expanded = navCopy.classList.toggle('is-open'); menu.setAttribute('aria-expanded', String(expanded)); return; }
         const theme = target.closest('[data-theme-option]');
-        if (theme) { document.querySelector(`[data-theme-option][data-value="${theme.dataset.value}"]`)?.click(); resize(); return; }
+        if (theme) {
+          document.querySelector(`[data-theme-option][data-value="${theme.dataset.value}"]`)?.click();
+          const selected = document.documentElement.getAttribute('data-theme');
+          navCopy.querySelectorAll('[data-theme-option]').forEach((option) => {
+            option.setAttribute('aria-pressed', String(option.dataset.value === selected));
+          });
+          resize();
+          return;
+        }
         if (target.closest('[data-consent-settings]')) { exit(); document.querySelector('[data-consent-settings]')?.click(); return; }
         const link = target.closest('a');
         if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.target === '_blank') return;

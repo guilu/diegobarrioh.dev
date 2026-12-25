@@ -1771,3 +1771,17 @@ main.container .section > h2 {
   [data-theme="light"] .hero-photo--light > img,
   [data-theme="light"] .room-page.is-spatial .room-photo-light { left: 50%; top: 20%; transform: translate(-50%, -24%); }
 }
+
+/* Make interactive targets easier to acquire when the page is seen in 3D. */
+.room-page :is(a[href], button, input, select, textarea, summary, [role="button"]) { cursor: pointer; }
+.room-page .nav-links a,
+.room-page :is(.contact-mail, .footer-links a, .proj-body h3 a) { position: relative; }
+.room-page .nav-links a::before,
+.room-page :is(.contact-mail, .footer-links a, .proj-body h3 a)::before {
+  content: "";
+  position: absolute;
+  inset: -10px -7px;
+}
+.room-page .toggle { height: 40px; padding: 0; gap: 0; }
+.room-page .toggle .opt { min-width: 40px; height: 40px; }
+.room-page .toggle .opt[aria-current="true"] { cursor: default; }
