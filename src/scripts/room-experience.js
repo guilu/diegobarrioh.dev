@@ -8,6 +8,9 @@ export function initRoomExperience() {
   const container = document.querySelector('[data-room-canvas]');
   const stage = document.querySelector('[data-room-stage]');
   const status = document.querySelector('[data-room-status]');
+  const cube = document.querySelector('[data-room-cube]');
+  const cubeShape = document.querySelector('[data-room-cube-shape]');
+  const mobileReset = document.querySelector('[data-room-mobile-reset]');
   const main = document.querySelector('main#main');
   const nav = document.querySelector('[data-nav-root]');
   const controls = {
@@ -16,7 +19,7 @@ export function initRoomExperience() {
     zoomIn: document.querySelector('[data-room-zoom-in]'), zoomOut: document.querySelector('[data-room-zoom-out]'),
     reset: document.querySelector('[data-room-reset]'),
   };
-  if (!open || !room || !close || !container || !stage || !status || !main || !nav || Object.values(controls).some((item) => !item)) return;
+  if (!open || !room || !close || !container || !stage || !status || !cube || !cubeShape || !mobileReset || !main || !nav || Object.values(controls).some((item) => !item)) return;
   const es = document.documentElement.lang.startsWith('es');
   let cleanup = () => {}, generation = 0, previousOverflow = '';
   function exit() {
@@ -30,6 +33,7 @@ export function initRoomExperience() {
     const current = ++generation;
     previousOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden';
     room.hidden = false; room.scrollTop = 0; close.focus({ preventScroll: true });
+    status.classList.remove('room-error');
     status.textContent = es ? 'Scroll: recorrer · Arrastrar: rotar · Botón derecho: desplazar' : 'Scroll: explore · Drag: rotate · Right drag: pan';
     let renderer;
     try {
@@ -125,6 +129,7 @@ export function initRoomExperience() {
         const viewYaw = yaw - reveal * .13;
         camera.position.set(lateral + reveal * Math.max(0, width * .18 - 56), pageHeight / 2 - height / 2 - down, (distance + depth) / zoom).add(pan);
         camera.rotation.set(pitch, viewYaw, 0, 'YXZ');
+        cubeShape.style.transform = `rotateX(${(-20 - pitch * 180 / Math.PI).toFixed(2)}deg) rotateY(${(35 - viewYaw * 180 / Math.PI).toFixed(2)}deg)`;
         focusSections(down, reveal, viewYaw);
         const separation = reduced.matches ? 0 : Math.min(1, Math.hypot(viewYaw, pitch) / .35);
         page.classList.toggle('is-spatial', separation > .001);
@@ -167,6 +172,33 @@ export function initRoomExperience() {
         room.scrollTo({ top: 0, behavior: 'instant' });
         render();
       };
+      let cubeDrag = null;
+      const cubeDown = (event) => {
+        if (event.button !== 0) return;
+        event.preventDefault();
+        cubeDrag = { id: event.pointerId, x: event.clientX, y: event.clientY };
+        cube.setPointerCapture(event.pointerId);
+      };
+      const cubeMove = (event) => {
+        if (!cubeDrag || cubeDrag.id !== event.pointerId) return;
+        yaw -= (event.clientX - cubeDrag.x) * .008;
+        pitch = Math.max(-Math.PI * .48, Math.min(Math.PI * .48, pitch - (event.clientY - cubeDrag.y) * .008));
+        cubeDrag.x = event.clientX; cubeDrag.y = event.clientY;
+        render();
+      };
+      const cubeEnd = (event) => { if (cubeDrag?.id === event.pointerId) cubeDrag = null; };
+      const cubeKey = (event) => {
+        const step = .12;
+        if (event.key === 'ArrowLeft') yaw += step;
+        else if (event.key === 'ArrowRight') yaw -= step;
+        else if (event.key === 'ArrowUp') pitch = Math.min(Math.PI * .48, pitch + step);
+        else if (event.key === 'ArrowDown') pitch = Math.max(-Math.PI * .48, pitch - step);
+        else return;
+        event.preventDefault(); render();
+      };
+      cube.addEventListener('pointerdown', cubeDown); cube.addEventListener('pointermove', cubeMove);
+      cube.addEventListener('pointerup', cubeEnd); cube.addEventListener('pointercancel', cubeEnd);
+      cube.addEventListener('keydown', cubeKey); mobileReset.addEventListener('click', onReset);
       // Capture only after a real drag, so a normal click still reaches links.
       const pointerDown = (event) => {
         if (event.pointerType !== 'mouse' || (event.button !== 0 && event.button !== 2)) return;
@@ -243,6 +275,7 @@ export function initRoomExperience() {
         while (el && el !== page) { top += el.offsetTop || 0; el = el.offsetParent; }
         room.scrollTo({ top: intro + top, behavior: reduced.matches ? 'instant' : 'smooth' });
         navCopy.classList.remove('is-open');
+        navCopy.querySelector('[data-menu-toggle]')?.setAttribute('aria-expanded', 'false');
       };
       page.addEventListener('click', click); room.addEventListener('scroll', render, { passive: true });
       window.addEventListener('resize', resize); reduced.addEventListener?.('change', render);
@@ -251,6 +284,9 @@ export function initRoomExperience() {
       controls.zoomIn.addEventListener('click', onZoomIn); controls.zoomOut.addEventListener('click', onZoomOut);
       controls.reset.addEventListener('click', onReset);
       cleanup = () => {
+        cube.removeEventListener('pointerdown', cubeDown); cube.removeEventListener('pointermove', cubeMove);
+        cube.removeEventListener('pointerup', cubeEnd); cube.removeEventListener('pointercancel', cubeEnd);
+        cube.removeEventListener('keydown', cubeKey); mobileReset.removeEventListener('click', onReset);
         page.removeEventListener('click', click); room.removeEventListener('scroll', render); window.removeEventListener('resize', resize);
         reduced.removeEventListener?.('change', render); controls.back.removeEventListener('click', onBack); controls.forward.removeEventListener('click', onForward);
         controls.left.removeEventListener('click', onLeft); controls.right.removeEventListener('click', onRight);
@@ -266,6 +302,7 @@ export function initRoomExperience() {
     } catch (error) {
       renderer?.dispose(); renderer?.domElement.remove();
       console.error('Unable to start 3D experience', error);
+      status.classList.add('room-error');
       status.textContent = es ? 'No se ha podido iniciar la experiencia 3D. Puedes volver a la web.' : 'The 3D experience could not start. You can return to the website.';
     }
   });

@@ -1788,3 +1788,24 @@ main.container .section > h2 {
 
 /* Each section stays in document flow while its 3D transform changes. */
 .room-page main > section { position: relative; transform-style: preserve-3d; }
+
+/* Compact touch navigation for the 3D experience. */
+.room-mobile-controls { display: none; }
+@media (max-width: 720px) {
+  .room-controls { left: 1rem; right: 1rem; bottom: 6rem; pointer-events: none; }
+  .room-controls > * { display: none; }
+  .room-controls p.room-error { display: block; pointer-events: auto; }
+  .room-close { top: auto; right: auto; left: 1rem; bottom: max(1rem, env(safe-area-inset-bottom)); font-size: .8rem; padding: .7rem 1rem; }
+  .room-mobile-controls { position: absolute; z-index: 4; right: 1rem; bottom: max(1rem, env(safe-area-inset-bottom)); display: flex; align-items: end; gap: .35rem; }
+  .room-cube-control, .room-mobile-reset { color: var(--band-ink); background: var(--band); border: 1px solid var(--band-mute); cursor: pointer; }
+  .room-cube-control { width: 76px; height: 76px; border-radius: 18px; display: grid; place-items: center; touch-action: none; perspective: 180px; }
+  .room-mobile-reset { width: 44px; height: 44px; border-radius: 50%; font-size: 1.4rem; }
+  .room-cube { position: relative; width: 30px; height: 30px; transform-style: preserve-3d; transform: rotateX(-20deg) rotateY(35deg); pointer-events: none; }
+  .room-cube span { position: absolute; inset: 0; display: grid; place-items: center; border: 1px solid #aeb9f2; background: #354cba; color: white; font-size: 10px; font-weight: 700; }
+  .room-cube .cube-front { transform: translateZ(15px); }
+  .room-cube .cube-right { transform: rotateY(90deg) translateZ(15px); background: #263882; }
+  .room-cube .cube-top { transform: rotateX(90deg) translateZ(15px); background: #6a7de0; }
+  /* Prevent the extruded title and portrait from crossing the open menu. */
+  .room-page:has(.nav.is-open) main { visibility: hidden; }
+  .room-page.is-spatial .nav.is-open .nav-panel { background: var(--bg); color: var(--ink); --nav-ink: var(--ink); --nav-mute: var(--mute); }
+}

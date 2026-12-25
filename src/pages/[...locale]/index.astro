@@ -207,6 +207,12 @@ const cvPdf = cvPdfPath(locale);
         <button type="button" data-room-zoom-in aria-label={locale === "es" ? "Acercar" : "Zoom in"}>+</button>
         <button type="button" data-room-reset>{locale === "es" ? "Reiniciar vista" : "Reset view"}</button>
       </div>
+      <div class="room-mobile-controls">
+        <button class="room-cube-control" type="button" data-room-cube aria-label={locale === "es" ? "Rotar vista 3D. Arrastra o usa las flechas" : "Rotate 3D view. Drag or use arrow keys"}>
+          <span class="room-cube" data-room-cube-shape aria-hidden="true"><span class="cube-front">3D</span><span class="cube-right"></span><span class="cube-top"></span></span>
+        </button>
+        <button class="room-mobile-reset" type="button" data-room-mobile-reset aria-label={locale === "es" ? "Reiniciar vista" : "Reset view"}>↺</button>
+      </div>
       <button class="room-close" type="button" data-room-close>{locale === "es" ? "Cerrar experiencia" : "Close experience"}</button>
     </div>
   </section>
