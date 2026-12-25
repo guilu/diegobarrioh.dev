@@ -197,21 +197,25 @@ const cvPdf = cvPdfPath(locale);
     <div class="room-sticky">
       <div class="room-canvas" data-room-canvas aria-hidden="true"></div>
       <div class="room-stage" data-room-stage></div>
-      <div class="room-controls">
-        <p data-room-status aria-live="polite">{locale === "es" ? "Desplázate para explorar" : "Scroll to explore"}</p>
-        <button type="button" data-room-left aria-label={locale === "es" ? "Mover a la izquierda" : "Move left"}>←</button>
-        <button type="button" data-room-back>{locale === "es" ? "Volver" : "Back"}</button>
-        <button type="button" data-room-forward>{locale === "es" ? "Avanzar" : "Forward"}</button>
-        <button type="button" data-room-right aria-label={locale === "es" ? "Mover a la derecha" : "Move right"}>→</button>
-        <button type="button" data-room-zoom-out aria-label={locale === "es" ? "Alejar" : "Zoom out"}>−</button>
-        <button type="button" data-room-zoom-in aria-label={locale === "es" ? "Acercar" : "Zoom in"}>+</button>
-        <button type="button" data-room-reset>{locale === "es" ? "Reiniciar vista" : "Reset view"}</button>
-      </div>
-      <div class="room-mobile-controls">
-        <button class="room-cube-control" type="button" data-room-cube aria-label={locale === "es" ? "Rotar vista 3D. Arrastra o usa las flechas" : "Rotate 3D view. Drag or use arrow keys"}>
-          <span class="room-cube" data-room-cube-shape aria-hidden="true"><span class="cube-front">3D</span><span class="cube-right"></span><span class="cube-top"></span></span>
+      <p class="room-status" data-room-status aria-live="polite"></p>
+      <div class="room-view-controls" aria-label={locale === "es" ? "Controles de vista 3D" : "3D view controls"}>
+        <button class="room-home" type="button" data-room-reset aria-label={locale === "es" ? "Restablecer vista" : "Reset view"} title={locale === "es" ? "Restablecer vista" : "Reset view"}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v9h13v-9M9.5 19v-5h5v5" /></svg>
         </button>
-        <button class="room-mobile-reset" type="button" data-room-mobile-reset aria-label={locale === "es" ? "Reiniciar vista" : "Reset view"}>↺</button>
+        <div class="room-cube-control" data-room-cube role="group" tabindex="0" aria-label={locale === "es" ? "Cubo de orientación: arrastra, usa las flechas o pulsa una cara" : "View cube: drag, use arrow keys or select a face"}>
+          <div class="room-cube" data-room-cube-shape>
+            <button type="button" class="cube-face cube-front" data-cube-face="front" aria-label={locale === "es" ? "Vista frontal" : "Front view"}>{locale === "es" ? "Frente" : "Front"}</button>
+            <button type="button" class="cube-face cube-back" data-cube-face="back" aria-label={locale === "es" ? "Vista posterior" : "Back view"}>{locale === "es" ? "Atrás" : "Back"}</button>
+            <button type="button" class="cube-face cube-right" data-cube-face="right" aria-label={locale === "es" ? "Vista derecha" : "Right view"}>{locale === "es" ? "Derecha" : "Right"}</button>
+            <button type="button" class="cube-face cube-left" data-cube-face="left" aria-label={locale === "es" ? "Vista izquierda" : "Left view"}>{locale === "es" ? "Izquierda" : "Left"}</button>
+            <button type="button" class="cube-face cube-top" data-cube-face="top" aria-label={locale === "es" ? "Vista superior" : "Top view"}>{locale === "es" ? "Arriba" : "Top"}</button>
+            <button type="button" class="cube-face cube-bottom" data-cube-face="bottom" aria-label={locale === "es" ? "Vista inferior" : "Bottom view"}>{locale === "es" ? "Abajo" : "Bottom"}</button>
+          </div>
+        </div>
+        <div class="room-zoom">
+          <button type="button" data-room-zoom-in aria-label={locale === "es" ? "Acercar" : "Zoom in"} title={locale === "es" ? "Acercar" : "Zoom in"}>↑<span>+</span></button>
+          <button type="button" data-room-zoom-out aria-label={locale === "es" ? "Alejar" : "Zoom out"} title={locale === "es" ? "Alejar" : "Zoom out"}>↓<span>−</span></button>
+        </div>
       </div>
       <button class="room-close" type="button" data-room-close>{locale === "es" ? "Cerrar experiencia" : "Close experience"}</button>
     </div>

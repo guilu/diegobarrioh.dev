@@ -10,16 +10,12 @@ export function initRoomExperience() {
   const status = document.querySelector('[data-room-status]');
   const cube = document.querySelector('[data-room-cube]');
   const cubeShape = document.querySelector('[data-room-cube-shape]');
-  const mobileReset = document.querySelector('[data-room-mobile-reset]');
+  const reset = document.querySelector('[data-room-reset]');
+  const zoomIn = document.querySelector('[data-room-zoom-in]');
+  const zoomOut = document.querySelector('[data-room-zoom-out]');
   const main = document.querySelector('main#main');
   const nav = document.querySelector('[data-nav-root]');
-  const controls = {
-    back: document.querySelector('[data-room-back]'), forward: document.querySelector('[data-room-forward]'),
-    left: document.querySelector('[data-room-left]'), right: document.querySelector('[data-room-right]'),
-    zoomIn: document.querySelector('[data-room-zoom-in]'), zoomOut: document.querySelector('[data-room-zoom-out]'),
-    reset: document.querySelector('[data-room-reset]'),
-  };
-  if (!open || !room || !close || !container || !stage || !status || !cube || !cubeShape || !mobileReset || !main || !nav || Object.values(controls).some((item) => !item)) return;
+  if (!open || !room || !close || !container || !stage || !status || !cube || !cubeShape || !reset || !zoomIn || !zoomOut || !main || !nav) return;
   const es = document.documentElement.lang.startsWith('es');
   let cleanup = () => {}, generation = 0, previousOverflow = '';
   function exit() {
@@ -127,7 +123,14 @@ export function initRoomExperience() {
         const down = Math.max(0, Math.min(pageHeight - height, scroll - intro));
         const depth = reveal * distance * .40;
         const viewYaw = yaw - reveal * .13;
-        camera.position.set(lateral + reveal * Math.max(0, width * .18 - 56), pageHeight / 2 - height / 2 - down, (distance + depth) / zoom).add(pan);
+        // Orbit around the point currently being explored, rather than turning
+        // the camera in place and losing the page when selecting a side.
+        const radius = (distance + depth) / zoom;
+        camera.position.set(
+          lateral + reveal * Math.max(0, width * .18 - 56) + Math.sin(viewYaw) * Math.cos(pitch) * radius,
+          pageHeight / 2 - height / 2 - down - Math.sin(pitch) * radius,
+          Math.cos(viewYaw) * Math.cos(pitch) * radius,
+        ).add(pan);
         camera.rotation.set(pitch, viewYaw, 0, 'YXZ');
         cubeShape.style.transform = `rotateX(${(-20 - pitch * 180 / Math.PI).toFixed(2)}deg) rotateY(${(35 - viewYaw * 180 / Math.PI).toFixed(2)}deg)`;
         focusSections(down, reveal, viewYaw);
@@ -161,10 +164,6 @@ export function initRoomExperience() {
         panel(roomWidth, roomDepth, bg, 0, roomHeight / 2, distance / 2, 0, Math.PI / 2);
         render();
       }
-      const scrollBy = (n) => room.scrollBy({ top: n * height * .65, behavior: reduced.matches ? 'instant' : 'smooth' });
-      const onBack = () => scrollBy(-1), onForward = () => scrollBy(1);
-      const onLeft = () => { lateral = Math.max(-width * .5, lateral - width * .15); render(); };
-      const onRight = () => { lateral = Math.min(width * .5, lateral + width * .15); render(); };
       const onZoomIn = () => { zoom = Math.min(5, zoom * 1.3); render(); };
       const onZoomOut = () => { zoom = Math.max(.25, zoom / 1.3); render(); };
       const onReset = () => {
@@ -172,21 +171,36 @@ export function initRoomExperience() {
         room.scrollTo({ top: 0, behavior: 'instant' });
         render();
       };
-      let cubeDrag = null;
+      let cubeDrag = null, suppressCubeClick = false;
       const cubeDown = (event) => {
         if (event.button !== 0) return;
-        event.preventDefault();
-        cubeDrag = { id: event.pointerId, x: event.clientX, y: event.clientY };
-        cube.setPointerCapture(event.pointerId);
+        cubeDrag = { id: event.pointerId, startX: event.clientX, startY: event.clientY, x: event.clientX, y: event.clientY, active: false };
       };
       const cubeMove = (event) => {
         if (!cubeDrag || cubeDrag.id !== event.pointerId) return;
+        if (!cubeDrag.active && Math.hypot(event.clientX - cubeDrag.startX, event.clientY - cubeDrag.startY) < 5) return;
+        if (!cubeDrag.active) { cubeDrag.active = true; cube.setPointerCapture(event.pointerId); }
+        event.preventDefault();
         yaw -= (event.clientX - cubeDrag.x) * .008;
         pitch = Math.max(-Math.PI * .48, Math.min(Math.PI * .48, pitch - (event.clientY - cubeDrag.y) * .008));
         cubeDrag.x = event.clientX; cubeDrag.y = event.clientY;
         render();
       };
-      const cubeEnd = (event) => { if (cubeDrag?.id === event.pointerId) cubeDrag = null; };
+      const cubeEnd = (event) => {
+        if (cubeDrag?.id !== event.pointerId) return;
+        if (cubeDrag.active) { suppressCubeClick = true; setTimeout(() => { suppressCubeClick = false; }, 0); }
+        cubeDrag = null;
+      };
+      const cubeClick = (event) => {
+        if (suppressCubeClick) { event.preventDefault(); event.stopPropagation(); suppressCubeClick = false; return; }
+        const face = event.target.closest('[data-cube-face]')?.dataset.cubeFace;
+        const entry = Math.min(1, room.scrollTop / Math.max(1, intro));
+        const reveal = reduced.matches ? 0 : entry * entry * (3 - 2 * entry);
+        const angles = { front: [0, 0], right: [Math.PI / 2, 0], back: [Math.PI, 0], left: [-Math.PI / 2, 0], top: [0, -Math.PI * .48], bottom: [0, Math.PI * .48] };
+        if (!angles[face]) return;
+        [yaw, pitch] = angles[face]; yaw += reveal * .13;
+        render();
+      };
       const cubeKey = (event) => {
         const step = .12;
         if (event.key === 'ArrowLeft') yaw += step;
@@ -198,7 +212,8 @@ export function initRoomExperience() {
       };
       cube.addEventListener('pointerdown', cubeDown); cube.addEventListener('pointermove', cubeMove);
       cube.addEventListener('pointerup', cubeEnd); cube.addEventListener('pointercancel', cubeEnd);
-      cube.addEventListener('keydown', cubeKey); mobileReset.addEventListener('click', onReset);
+      cube.addEventListener('click', cubeClick); cube.addEventListener('keydown', cubeKey);
+      reset.addEventListener('click', onReset); zoomIn.addEventListener('click', onZoomIn); zoomOut.addEventListener('click', onZoomOut);
       // Capture only after a real drag, so a normal click still reaches links.
       const pointerDown = (event) => {
         if (event.pointerType !== 'mouse' || (event.button !== 0 && event.button !== 2)) return;
@@ -279,19 +294,13 @@ export function initRoomExperience() {
       };
       page.addEventListener('click', click); room.addEventListener('scroll', render, { passive: true });
       window.addEventListener('resize', resize); reduced.addEventListener?.('change', render);
-      controls.back.addEventListener('click', onBack); controls.forward.addEventListener('click', onForward);
-      controls.left.addEventListener('click', onLeft); controls.right.addEventListener('click', onRight);
-      controls.zoomIn.addEventListener('click', onZoomIn); controls.zoomOut.addEventListener('click', onZoomOut);
-      controls.reset.addEventListener('click', onReset);
       cleanup = () => {
         cube.removeEventListener('pointerdown', cubeDown); cube.removeEventListener('pointermove', cubeMove);
         cube.removeEventListener('pointerup', cubeEnd); cube.removeEventListener('pointercancel', cubeEnd);
-        cube.removeEventListener('keydown', cubeKey); mobileReset.removeEventListener('click', onReset);
+        cube.removeEventListener('click', cubeClick); cube.removeEventListener('keydown', cubeKey);
+        reset.removeEventListener('click', onReset); zoomIn.removeEventListener('click', onZoomIn); zoomOut.removeEventListener('click', onZoomOut);
         page.removeEventListener('click', click); room.removeEventListener('scroll', render); window.removeEventListener('resize', resize);
-        reduced.removeEventListener?.('change', render); controls.back.removeEventListener('click', onBack); controls.forward.removeEventListener('click', onForward);
-        controls.left.removeEventListener('click', onLeft); controls.right.removeEventListener('click', onRight);
-        controls.zoomIn.removeEventListener('click', onZoomIn); controls.zoomOut.removeEventListener('click', onZoomOut);
-        controls.reset.removeEventListener('click', onReset);
+        reduced.removeEventListener?.('change', render);
         stage.removeEventListener('pointerdown', pointerDown); window.removeEventListener('pointermove', pointerMove);
         window.removeEventListener('pointerup', pointerEnd); window.removeEventListener('pointercancel', pointerEnd);
         stage.removeEventListener('click', preventDragClick, true); stage.removeEventListener('contextmenu', contextMenu);
