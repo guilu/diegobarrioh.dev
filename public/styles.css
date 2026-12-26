@@ -1783,13 +1783,25 @@ main.container .section > h2 {
 .room-page :is(a[href], button, summary, [role="button"]) *::after,
 .room-page :is(a[href], button, summary, [role="button"])::before,
 .room-page :is(a[href], button, summary, [role="button"])::after { cursor: pointer; }
-.room-page .nav-links a,
-.room-page :is(.contact-mail, .footer-links a, .proj-body h3 a) { position: relative; }
-.room-page .nav-links a::before,
-.room-page :is(.contact-mail, .footer-links a, .proj-body h3 a)::before {
+/* CSS 3D layers can otherwise hit-test glyphs instead of the link's whole
+   box. Paint a virtually invisible plane in front of each interactive box. */
+.room-page :is(a[href], button) {
+  position: relative;
+  transform-style: flat;
+}
+.room-page :is(.nav-links a, .contact-mail, .footer-links a, .proj-body h3 a) {
+  display: inline-block;
+}
+.room-page :is(a[href], button)::before {
   content: "";
   position: absolute;
-  inset: -10px -7px;
+  inset: 0;
+  background: rgba(0, 0, 0, .004);
+  transform: translateZ(1px);
+  cursor: pointer;
+}
+.room-page :is(.nav-links a, .contact-mail, .footer-links a, .proj-body h3 a)::before {
+  inset: -5px -7px;
 }
 .room-page .toggle { height: 40px; padding: 0; gap: 0; }
 .room-page .toggle .opt { min-width: 40px; height: 40px; }
