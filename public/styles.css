@@ -1750,11 +1750,13 @@ main.container .section > h2 {
   object-fit: fill;
   filter: grayscale(1) sepia(.3) brightness(1.05);
   mix-blend-mode: multiply;
-  /* Fade the shoulders and the base into the paper surface. */
-  -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent 99%), linear-gradient(to right, transparent 30%, #000 45%, #000 55%, transparent 70%);
-  -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(to bottom, #000 82%, transparent 99%), linear-gradient(to right, transparent 30%, #000 45%, #000 55%, transparent 70%);
-  mask-composite: intersect;
+  /* Mask fitted to this portrait: a clear face and gradual shoulder fade. */
+  -webkit-mask-image: url('/img/portrait-light-mask.svg');
+  -webkit-mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-image: url('/img/portrait-light-mask.svg');
+  mask-size: 100% 100%;
+  mask-repeat: no-repeat;
 }
 @media (min-width: 721px) and (max-width: 1100px) {
   [data-theme="light"] .hero-photo--light > img,
