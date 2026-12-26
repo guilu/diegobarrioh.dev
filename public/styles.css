@@ -1758,10 +1758,11 @@ main.container .section > h2 {
   object-fit: fill;
   filter: sepia(.4) contrast(.96);
   mix-blend-mode: normal;
-  /* Fade the asset itself: its hard bottom edge can sit inside the container. */
-  -webkit-mask-image: linear-gradient(to bottom, #000 65%, transparent 100%), linear-gradient(to right, transparent, #000 16%, #000 84%, transparent);
+  /* The portrait occupies the centre third of the 1920px asset. Fade around
+     the shoulders, and reach full transparency before its cropped bottom. */
+  -webkit-mask-image: linear-gradient(to bottom, #000 75%, transparent 96%), linear-gradient(to right, transparent 31%, #000 45%, #000 55%, transparent 69%);
   -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(to bottom, #000 65%, transparent 100%), linear-gradient(to right, transparent, #000 16%, #000 84%, transparent);
+  mask-image: linear-gradient(to bottom, #000 75%, transparent 96%), linear-gradient(to right, transparent 31%, #000 45%, #000 55%, transparent 69%);
   mask-composite: intersect;
 }
 @media (min-width: 721px) and (max-width: 1100px) {
