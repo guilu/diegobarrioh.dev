@@ -1755,10 +1755,10 @@ main.container .section > h2 {
   filter: url('/img/portrait-edge-feather.svg#feather') grayscale(1) sepia(.3) brightness(1.05);
   mix-blend-mode: multiply;
   /* Mask fitted to this portrait: a clear face and gradual shoulder fade. */
-  -webkit-mask-image: url('/img/portrait-light-mask.svg?v=2');
+  -webkit-mask-image: url('/img/portrait-light-mask.svg?v=3');
   -webkit-mask-size: 100% 100%;
   -webkit-mask-repeat: no-repeat;
-  mask-image: url('/img/portrait-light-mask.svg?v=2');
+  mask-image: url('/img/portrait-light-mask.svg?v=3');
   mask-size: 100% 100%;
   mask-repeat: no-repeat;
 }

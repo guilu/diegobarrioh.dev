@@ -16,12 +16,22 @@
       <stop offset="65%" stop-color="white"/>
       <stop offset="90%" stop-color="white" stop-opacity="0"/>
     </linearGradient>
+    <!-- The hair begins near 24% of the source height: feather just its top. -->
+    <linearGradient id="hair-top" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
+      <stop offset="23%" stop-color="white" stop-opacity="0"/>
+      <stop offset="29%" stop-color="white"/>
+    </linearGradient>
+    <mask id="hair-fade" maskContentUnits="objectBoundingBox">
+      <rect width="1" height="1" fill="url(#hair-top)"/>
+    </mask>
     <mask id="bottom-fade" maskContentUnits="objectBoundingBox">
       <rect width="1" height="1" fill="url(#bottom)"/>
     </mask>
   </defs>
   <g mask="url(#bottom-fade)">
-    <rect width="1000" height="1000" fill="url(#shoulders)"/>
-    <rect width="1000" height="1000" fill="url(#head)"/>
+    <g mask="url(#hair-fade)">
+      <rect width="1000" height="1000" fill="url(#shoulders)"/>
+      <rect width="1000" height="1000" fill="url(#head)"/>
+    </g>
   </g>
 </svg>
