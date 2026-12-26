@@ -1695,11 +1695,8 @@ main.container .section > h2 {
 @media (min-width: 721px) and (max-width: 1100px) { .room-photo-image { object-position: 42% 35%; } }
 @media (max-width: 720px) { .room-photo-image { object-position: 50% 20%; } }
 
-/* Light theme: the dark theme in reverse. There the shadows sink into the
-   background and the light parts stay; here the light parts are bare paper and
-   the shadows are printed in --ink. The file is a single ink colour whose alpha
-   is the darkness of the photo, so it needs no blend, filter or mask. It is cut
-   flat at the chest, so the figure rests on the line above the metrics. */
+/* The light portrait uses a transparent ink asset; the shared image rules below
+   add a warm tint and fade the cut edges in both the flat and spatial views. */
 .room-page .room-photo-light { display: none; }
 [data-theme="light"] .room-page.is-spatial .room-photo-original { display: none; }
 [data-theme="light"] .room-page.is-spatial .room-photo-surface { background: transparent; -webkit-mask-image: none; mask-image: none; }
@@ -1759,8 +1756,13 @@ main.container .section > h2 {
   top: 40%;
   transform: translate(-50%, -48%);
   object-fit: fill;
-  filter: none;
+  filter: sepia(.4) contrast(.96);
   mix-blend-mode: normal;
+  /* Fade the asset itself: its hard bottom edge can sit inside the container. */
+  -webkit-mask-image: linear-gradient(to bottom, #000 65%, transparent 100%), linear-gradient(to right, transparent, #000 16%, #000 84%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to bottom, #000 65%, transparent 100%), linear-gradient(to right, transparent, #000 16%, #000 84%, transparent);
+  mask-composite: intersect;
 }
 @media (min-width: 721px) and (max-width: 1100px) {
   [data-theme="light"] .hero-photo--light > img,
