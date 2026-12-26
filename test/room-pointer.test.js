@@ -2,9 +2,10 @@ import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
 import { hasRoomDragStarted } from '../src/scripts/room-pointer.js';
 
-test('small movement on a link still counts as a click', () => {
+test('a primary press on a link never starts a camera drag', () => {
   assert.equal(hasRoomDragStarted(9, { button: 0, interactive: true }), false);
-  assert.equal(hasRoomDragStarted(12, { button: 0, interactive: true }), true);
+  assert.equal(hasRoomDragStarted(12, { button: 0, interactive: true }), false);
+  assert.equal(hasRoomDragStarted(200, { button: 0, interactive: true }), false);
 });
 
 test('dragging on the background and right-button panning remain responsive', () => {

@@ -1777,7 +1777,12 @@ main.container .section > h2 {
 }
 
 /* Make interactive targets easier to acquire when the page is seen in 3D. */
-.room-page :is(a[href], button, input, select, textarea, summary, [role="button"]) { cursor: pointer; }
+.room-page :is(a[href], button, input, select, textarea, summary, [role="button"]),
+.room-page :is(a[href], button, summary, [role="button"]) *,
+.room-page :is(a[href], button, summary, [role="button"]) *::before,
+.room-page :is(a[href], button, summary, [role="button"]) *::after,
+.room-page :is(a[href], button, summary, [role="button"])::before,
+.room-page :is(a[href], button, summary, [role="button"])::after { cursor: pointer; }
 .room-page .nav-links a,
 .room-page :is(.contact-mail, .footer-links a, .proj-body h3 a) { position: relative; }
 .room-page .nav-links a::before,

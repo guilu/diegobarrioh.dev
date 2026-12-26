@@ -1,6 +1,6 @@
-// A small movement while pressing a link is usually hand jitter, not a drag.
-// Keep camera dragging available on controls when the movement is intentional.
+// Links and controls keep their normal primary-button interaction. A right
+// drag can still pan the scene from anywhere, including over a link.
 export function hasRoomDragStarted(distance, { button, interactive }) {
-  const threshold = button === 0 && interactive ? 12 : 5;
-  return distance >= threshold;
+  if (button === 0 && interactive) return false;
+  return distance >= 5;
 }

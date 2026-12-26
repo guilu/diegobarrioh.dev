@@ -219,6 +219,8 @@ export function initRoomExperience() {
       const pointerDown = (event) => {
         if (event.pointerType !== 'mouse' || (event.button !== 0 && event.button !== 2)) return;
         const interactive = event.target instanceof Element && Boolean(event.target.closest('a[href], button, input, select, textarea, summary, [role=button]'));
+        // A primary press on an interactive element must never become a camera drag.
+        if (event.button === 0 && interactive) return;
         drag = { id: event.pointerId, button: event.button, interactive, startX: event.clientX, startY: event.clientY, x: event.clientX, y: event.clientY, active: false };
       };
       const pointerMove = (event) => {
