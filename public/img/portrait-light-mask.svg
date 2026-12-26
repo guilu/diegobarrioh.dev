@@ -2,19 +2,19 @@
   <defs>
     <!-- Shoulder fade is fitted to the transparent portrait's silhouette. -->
     <linearGradient id="shoulders" x1="0" y1="0" x2="1" y2="0" gradientUnits="objectBoundingBox">
-      <stop offset="32%" stop-color="white" stop-opacity="0"/>
+      <stop offset="35%" stop-color="white" stop-opacity="0"/>
       <stop offset="46%" stop-color="white"/>
       <stop offset="54%" stop-color="white"/>
-      <stop offset="68%" stop-color="white" stop-opacity="0"/>
+      <stop offset="65%" stop-color="white" stop-opacity="0"/>
     </linearGradient>
     <!-- Keep the head opaque; introduce the shoulder fade gradually below it. -->
     <linearGradient id="head" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
-      <stop offset="60%" stop-color="white"/>
-      <stop offset="77%" stop-color="white" stop-opacity="0"/>
+      <stop offset="52%" stop-color="white"/>
+      <stop offset="71%" stop-color="white" stop-opacity="0"/>
     </linearGradient>
     <linearGradient id="bottom" x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
-      <stop offset="78%" stop-color="white"/>
-      <stop offset="99%" stop-color="white" stop-opacity="0"/>
+      <stop offset="65%" stop-color="white"/>
+      <stop offset="90%" stop-color="white" stop-opacity="0"/>
     </linearGradient>
     <mask id="bottom-fade" maskContentUnits="objectBoundingBox">
       <rect width="1" height="1" fill="url(#bottom)"/>

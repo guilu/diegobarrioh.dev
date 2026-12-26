@@ -1736,6 +1736,9 @@ main.container .section > h2 {
 [data-theme="light"] .room-page.is-spatial .room-photo-surface {
   container-type: size;
   overflow: hidden;
+  /* The image can extend past its frame: fade the frame as well as the asset. */
+  -webkit-mask-image: linear-gradient(to bottom, #000 68%, transparent 97%);
+  mask-image: linear-gradient(to bottom, #000 68%, transparent 97%);
 }
 [data-theme="light"] .hero-photo--light > img,
 [data-theme="light"] .room-page.is-spatial .room-photo-light {
@@ -1751,10 +1754,10 @@ main.container .section > h2 {
   filter: grayscale(1) sepia(.3) brightness(1.05);
   mix-blend-mode: multiply;
   /* Mask fitted to this portrait: a clear face and gradual shoulder fade. */
-  -webkit-mask-image: url('/img/portrait-light-mask.svg');
+  -webkit-mask-image: url('/img/portrait-light-mask.svg?v=2');
   -webkit-mask-size: 100% 100%;
   -webkit-mask-repeat: no-repeat;
-  mask-image: url('/img/portrait-light-mask.svg');
+  mask-image: url('/img/portrait-light-mask.svg?v=2');
   mask-size: 100% 100%;
   mask-repeat: no-repeat;
 }
@@ -1763,6 +1766,11 @@ main.container .section > h2 {
   [data-theme="light"] .room-page.is-spatial .room-photo-light { left: 42%; top: 35%; transform: translate(-42%, -35%); }
 }
 @media (max-width: 720px) {
+  [data-theme="light"] .hero-photo--light,
+  [data-theme="light"] .room-page.is-spatial .room-photo-surface {
+    -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
+    mask-image: linear-gradient(to bottom, #000 78%, transparent 100%);
+  }
   [data-theme="light"] .hero-photo--light > img,
   [data-theme="light"] .room-page.is-spatial .room-photo-light { left: 50%; top: 20%; transform: translate(-50%, -20%); }
 }
