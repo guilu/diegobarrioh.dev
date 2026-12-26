@@ -202,6 +202,9 @@ const cvPdf = cvPdfPath(locale);
         <button class="room-home" type="button" data-room-reset aria-label={locale === "es" ? "Restablecer vista" : "Reset view"} title={locale === "es" ? "Restablecer vista" : "Reset view"}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v9h13v-9M9.5 19v-5h5v5" /></svg>
         </button>
+        <button class="room-close" type="button" data-room-close aria-label={locale === "es" ? "Cerrar experiencia 3D" : "Close 3D experience"} title={locale === "es" ? "Cerrar experiencia 3D" : "Close 3D experience"}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19" /></svg>
+        </button>
         <div class="room-cube-control" data-room-cube role="group" tabindex="0" aria-label={locale === "es" ? "Cubo de orientación: arrastra, usa las flechas o pulsa una cara" : "View cube: drag, use arrow keys or select a face"}>
           <div class="room-cube" data-room-cube-shape>
             <button type="button" class="cube-face cube-front" data-cube-face="front" aria-label={locale === "es" ? "Vista frontal" : "Front view"}>{locale === "es" ? "Frente" : "Front"}</button>
@@ -217,7 +220,6 @@ const cvPdf = cvPdfPath(locale);
           <button type="button" data-room-zoom-out aria-label={locale === "es" ? "Alejar" : "Zoom out"} title={locale === "es" ? "Alejar" : "Zoom out"}>↓<span>−</span></button>
         </div>
       </div>
-      <button class="room-close" type="button" data-room-close>{locale === "es" ? "Cerrar experiencia" : "Close experience"}</button>
     </div>
   </section>
   <script>

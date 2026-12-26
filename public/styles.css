@@ -1666,7 +1666,6 @@ main.container .section > h2 {
 .room-stage.is-dragging, .room-stage.is-dragging * { cursor: grabbing !important; user-select: none; }
 .room-page { background: transparent; color: var(--ink); transform-style: preserve-3d; }
 .room-page .reveal { opacity: 1; transform: none; }
-.room-close { position: absolute; z-index: 4; top: 1.5rem; right: 1.5rem; color: var(--band-ink); background: var(--band); border: 1px solid var(--band-mute); border-radius: 100px; padding: .8rem 1.2rem; cursor: pointer; }
 .room-controls { position: absolute; z-index: 4; left: 1.5rem; bottom: 1.5rem; display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; color: var(--band-ink); text-shadow: 0 1px 5px #000; }
 .room-controls p { margin-right: .4rem; background: var(--band); padding: .4rem .7rem; border-radius: 1rem; }
 .room-controls button { border: 1px solid var(--band-mute); border-radius: 100px; background: var(--band); color: var(--band-ink); padding: .65rem 1rem; cursor: pointer; }
@@ -1793,9 +1792,11 @@ main.container .section > h2 {
 .room-status { display: none; position: absolute; z-index: 4; left: 1rem; bottom: 6rem; padding: .6rem 1rem; border-radius: .75rem; background: var(--band); color: var(--band-ink); }
 .room-status.room-error { display: block; }
 .room-view-controls { position: absolute; z-index: 4; right: 1.5rem; bottom: 1.5rem; display: grid; grid-template-columns: 90px 44px; grid-template-rows: 36px 90px; gap: .25rem; align-items: center; justify-items: center; color: var(--ink); }
-.room-home, .room-zoom button { display: grid; place-items: center; color: var(--ink); background: var(--bg); border: 1px solid var(--line); cursor: pointer; }
-.room-home { grid-column: 1; grid-row: 1; justify-self: start; width: 36px; height: 36px; border-radius: 9px; }
-.room-home svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.room-home, .room-close, .room-zoom button { display: grid; place-items: center; color: var(--ink); background: var(--bg); border: 1px solid var(--line); cursor: pointer; }
+.room-home, .room-close { grid-column: 1; grid-row: 1; width: 36px; height: 36px; border-radius: 9px; }
+.room-home { justify-self: start; }
+.room-close { justify-self: end; }
+.room-home svg, .room-close svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .room-cube-control { grid-column: 1; grid-row: 2; width: 90px; height: 90px; display: grid; place-items: center; perspective: 320px; touch-action: none; cursor: grab; }
 .room-cube-control:active { cursor: grabbing; }
 .room-cube { position: relative; width: 48px; height: 48px; transform-style: preserve-3d; transform: rotateX(-20deg) rotateY(35deg); }
@@ -1810,9 +1811,8 @@ main.container .section > h2 {
 .room-zoom { grid-column: 2; grid-row: 2; display: grid; gap: .25rem; }
 .room-zoom button { width: 44px; height: 42px; border-radius: 9px; font-size: 19px; line-height: 1; grid-auto-flow: column; }
 .room-zoom button span { font-size: 12px; }
-.room-home:hover, .room-zoom button:hover { color: var(--accent); border-color: var(--accent); }
+.room-home:hover, .room-close:hover, .room-zoom button:hover { color: var(--accent); border-color: var(--accent); }
 @media (max-width: 720px) {
-  .room-close { top: auto; right: auto; left: 1rem; bottom: max(1rem, env(safe-area-inset-bottom)); font-size: .8rem; padding: .7rem 1rem; }
   .room-view-controls { right: .75rem; bottom: max(.75rem, env(safe-area-inset-bottom)); }
   /* Prevent the extruded title and portrait from crossing the open menu. */
   .room-page:has(.nav.is-open) main { visibility: hidden; }
