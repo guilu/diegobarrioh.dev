@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <filter id="feather" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
+    <!-- Blur only the alpha channel, preserving detail inside the portrait. -->
+    <feGaussianBlur in="SourceAlpha" stdDeviation="3" result="softAlpha"/>
+    <feComposite in="SourceGraphic" in2="softAlpha" operator="in"/>
+  </filter>
+</svg>

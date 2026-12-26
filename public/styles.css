@@ -1751,7 +1751,8 @@ main.container .section > h2 {
   top: 40%;
   transform: translate(-50%, -40%);
   object-fit: fill;
-  filter: grayscale(1) sepia(.3) brightness(1.05);
+  /* Feather the silhouette alpha without blurring the face itself. */
+  filter: url('/img/portrait-edge-feather.svg#feather') grayscale(1) sepia(.3) brightness(1.05);
   mix-blend-mode: multiply;
   /* Mask fitted to this portrait: a clear face and gradual shoulder fade. */
   -webkit-mask-image: url('/img/portrait-light-mask.svg?v=2');
