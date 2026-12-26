@@ -578,9 +578,6 @@ button.opt:hover {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 24px;
   padding: 32px 0;
-}
-
-[data-theme="dark"] .hero-metrics {
   border-top: 1px solid var(--line);
 }
 
@@ -1695,14 +1692,11 @@ main.container .section > h2 {
 @media (min-width: 721px) and (max-width: 1100px) { .room-photo-image { object-position: 42% 35%; } }
 @media (max-width: 720px) { .room-photo-image { object-position: 50% 20%; } }
 
-/* The light portrait uses a transparent ink asset; the shared image rules below
-   add a warm tint and fade the cut edges in both the flat and spatial views. */
+/* The light portrait is composited against paper in the flat and 3D views. */
 .room-page .room-photo-light { display: none; }
 [data-theme="light"] .room-page.is-spatial .room-photo-original { display: none; }
-[data-theme="light"] .room-page.is-spatial .room-photo-surface { background: transparent; -webkit-mask-image: none; mask-image: none; }
+[data-theme="light"] .room-page.is-spatial .room-photo-surface { background: var(--bg); -webkit-mask-image: none; mask-image: none; }
 [data-theme="light"] .room-page.is-spatial .room-photo-light { display: block; mix-blend-mode: normal; filter: none; }
-/* The dark theme already has this line; a shadow draws it without moving the layout. */
-[data-theme="light"] .room-page.is-spatial .hero-metrics { box-shadow: 0 -1px 0 var(--line); }
 .room-page.is-spatial .nav .btn.nav-cv { background: var(--ink); color: var(--bg); }
 
 /* Light theme: keep the same paper surface and ink portrait in 2D and 3D. */
@@ -1734,12 +1728,10 @@ main.container .section > h2 {
   -webkit-mask-image: none;
   mask-image: none;
 }
-[data-theme="light"] .hero-metrics { box-shadow: 0 -1px 0 var(--line); }
 /* Only the dedicated 3D surface remains visible once the page turns. */
 [data-theme="light"] .room-page.is-spatial .hero-photo--light { display: none; }
 
-/* The ink asset contains the first 900 rows of the 1920×1080 original.
-   Position it in a virtual 1920×1080 frame so both themes crop identically. */
+/* The full transparent portrait uses the same 16:9 frame as the dark image. */
 [data-theme="light"] .hero-photo--light,
 [data-theme="light"] .room-page.is-spatial .room-photo-surface {
   container-type: size;
@@ -1754,24 +1746,23 @@ main.container .section > h2 {
   max-width: none;
   left: 50%;
   top: 40%;
-  transform: translate(-50%, -48%);
+  transform: translate(-50%, -40%);
   object-fit: fill;
-  filter: sepia(.4) contrast(.96);
-  mix-blend-mode: normal;
-  /* The portrait occupies the centre third of the 1920px asset. Fade around
-     the shoulders, and reach full transparency before its cropped bottom. */
-  -webkit-mask-image: linear-gradient(to bottom, #000 75%, transparent 96%), linear-gradient(to right, transparent 31%, #000 45%, #000 55%, transparent 69%);
+  filter: grayscale(1) sepia(.3) brightness(1.05);
+  mix-blend-mode: multiply;
+  /* Fade the shoulders and the base into the paper surface. */
+  -webkit-mask-image: linear-gradient(to bottom, #000 82%, transparent 99%), linear-gradient(to right, transparent 30%, #000 45%, #000 55%, transparent 70%);
   -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(to bottom, #000 75%, transparent 96%), linear-gradient(to right, transparent 31%, #000 45%, #000 55%, transparent 69%);
+  mask-image: linear-gradient(to bottom, #000 82%, transparent 99%), linear-gradient(to right, transparent 30%, #000 45%, #000 55%, transparent 70%);
   mask-composite: intersect;
 }
 @media (min-width: 721px) and (max-width: 1100px) {
   [data-theme="light"] .hero-photo--light > img,
-  [data-theme="light"] .room-page.is-spatial .room-photo-light { left: 42%; top: 35%; transform: translate(-42%, -42%); }
+  [data-theme="light"] .room-page.is-spatial .room-photo-light { left: 42%; top: 35%; transform: translate(-42%, -35%); }
 }
 @media (max-width: 720px) {
   [data-theme="light"] .hero-photo--light > img,
-  [data-theme="light"] .room-page.is-spatial .room-photo-light { left: 50%; top: 20%; transform: translate(-50%, -24%); }
+  [data-theme="light"] .room-page.is-spatial .room-photo-light { left: 50%; top: 20%; transform: translate(-50%, -20%); }
 }
 
 /* Make interactive targets easier to acquire when the page is seen in 3D. */

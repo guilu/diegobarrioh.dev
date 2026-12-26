@@ -47,7 +47,7 @@ export function initRoomExperience() {
         photo.className = 'room-photo-image room-photo-original';
         const lightPhoto = photo.cloneNode(true);
         lightPhoto.className = 'room-photo-image room-photo-light';
-        lightPhoto.src = '/img/dbh-portrait-ink.webp';
+        lightPhoto.src = '/img/dbh-portrait-transparent.png';
         surface.append(photo, lightPhoto);
         portrait.after(surface);
       }
