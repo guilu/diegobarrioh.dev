@@ -1,0 +1,321 @@
+import { hasRoomDragStarted } from "./room-pointer.js";
+import { maxFocusedViewTop, sectionFocusWeights } from "./room-section-focus.js";
+
+export function initRoomExperience() {
+  const open = document.querySelector('[data-room-open]');
+  const room = document.querySelector('[data-room]');
+  const close = document.querySelector('[data-room-close]');
+  const container = document.querySelector('[data-room-canvas]');
+  const stage = document.querySelector('[data-room-stage]');
+  const status = document.querySelector('[data-room-status]');
+  const cube = document.querySelector('[data-room-cube]');
+  const cubeShape = document.querySelector('[data-room-cube-shape]');
+  const reset = document.querySelector('[data-room-reset]');
+  const zoomIn = document.querySelector('[data-room-zoom-in]');
+  const zoomOut = document.querySelector('[data-room-zoom-out]');
+  const main = document.querySelector('main#main');
+  const nav = document.querySelector('[data-nav-root]');
+  if (!open || !room || !close || !container || !stage || !status || !cube || !cubeShape || !reset || !zoomIn || !zoomOut || !main || !nav) return;
+  const es = document.documentElement.lang.startsWith('es');
+  let cleanup = () => {}, generation = 0, previousOverflow = '';
+  function exit() {
+    generation++; cleanup(); cleanup = () => {};
+    stage.replaceChildren(); container.replaceChildren(); room.hidden = true;
+    document.body.style.overflow = previousOverflow; open.focus();
+  }
+  close.addEventListener('click', exit);
+  document.addEventListener('keydown', (event) => { if (!room.hidden && event.key === 'Escape') exit(); });
+  open.addEventListener('click', async () => {
+    const current = ++generation;
+    previousOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden';
+    room.hidden = false; room.scrollTop = 0; close.focus({ preventScroll: true });
+    status.classList.remove('room-error');
+    status.textContent = es ? 'Scroll: recorrer · Arrastrar: rotar · Botón derecho: desplazar' : 'Scroll: explore · Drag: rotate · Right drag: pan';
+    let renderer;
+    try {
+      const [THREE, css3d] = await Promise.all([import('three'), import('three/addons/renderers/CSS3DRenderer.js')]);
+      if (current !== generation) return;
+      const page = document.createElement('div'); page.className = 'room-page';
+      const navCopy = nav.cloneNode(true), mainCopy = main.cloneNode(true);
+      // A local background lets the original lighten blend work in the CSS3D
+      // layer, which cannot blend directly with the separate WebGL canvas.
+      const portrait = mainCopy.querySelector('.hero-photo');
+      if (portrait) {
+        const surface = document.createElement('div');
+        surface.className = 'hero-photo room-photo-surface';
+        const photo = portrait.cloneNode(true);
+        photo.className = 'room-photo-image room-photo-original';
+        const lightPhoto = photo.cloneNode(true);
+        lightPhoto.className = 'room-photo-image room-photo-light';
+        lightPhoto.src = '/img/dbh-portrait-transparent.png';
+        surface.append(photo, lightPhoto);
+        portrait.after(surface);
+      }
+      mainCopy.querySelectorAll('.reveal').forEach((el) => el.classList.add('in'));
+      const targets = new Map();
+      [navCopy, mainCopy].forEach((copy) => {
+        if (copy.id) { targets.set(copy.id, copy); copy.removeAttribute('id'); }
+        copy.querySelectorAll('[id]').forEach((el) => { targets.set(el.id, el); el.removeAttribute('id'); });
+      });
+      page.append(navCopy, mainCopy);
+      renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      container.appendChild(renderer.domElement);
+      const cssRenderer = new css3d.CSS3DRenderer();
+      stage.appendChild(cssRenderer.domElement);
+      const scene = new THREE.Scene(), cssScene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(50, 1, 1, 100000);
+      const pageObject = new css3d.CSS3DObject(page); cssScene.add(pageObject);
+      const geometries = [], materials = [];
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+      let width = 0, height = 0, pageHeight = 0, maxViewTop = 0, distance = 0, intro = 0, lateral = 0, wallGroup;
+      let yaw = 0, pitch = 0, zoom = 1, drag = null, suppressClick = false;
+      const pan = new THREE.Vector3();
+      const sections = Array.from(mainCopy.querySelectorAll(':scope > section'));
+      let sectionLayout = [];
+      // offsetTop is unaffected by 3D transforms, so remeasuring does not make
+      // the focus animation feed back into the scroll positions.
+      function offsetFromPage(element) {
+        let top = 0;
+        for (let node = element; node && node !== page; node = node.offsetParent) top += node.offsetTop || 0;
+        return top;
+      }
+      function measureSections() {
+        sectionLayout = sections.map((element) => ({ element, sectionTop: offsetFromPage(element), sectionHeight: element.offsetHeight, contentWidth: element.querySelector('.container')?.offsetWidth || element.offsetWidth }));
+      }
+      function focusSections(viewTop, reveal, viewYaw) {
+        const weights = sectionFocusWeights(sectionLayout, viewTop, height);
+        const angle = Math.max(-.7, Math.min(.7, viewYaw));
+        sectionLayout.forEach(({ element, contentWidth }, index) => {
+          const weight = reduced.matches ? 0 : reveal * weights[index];
+          // Bring the content nearer while keeping its full width on screen.
+          const maxForward = Math.max(0, camera.position.z - contentWidth * distance / (width * .94));
+          const forward = Math.max(0, Math.min(camera.position.z * .42, distance * .65, maxForward));
+          const centerX = Math.max(-width * .75, Math.min(width * .75, camera.position.x - Math.tan(angle) * (camera.position.z - forward)));
+          if (weight < .001) {
+            element.style.transform = '';
+            element.style.zIndex = '';
+            element.style.willChange = '';
+            return;
+          }
+          // Every section keeps its layout position; only the active one moves
+          // toward the camera and turns to face it while the user scrolls.
+          element.style.transform = `translate3d(${(centerX * weight).toFixed(2)}px, 0, ${(forward * weight).toFixed(2)}px) rotateY(${(angle * weight).toFixed(4)}rad)`;
+          element.style.zIndex = '1';
+          element.style.willChange = 'transform';
+        });
+      }
+      function panel(w, h, color, x, y, z, ry = 0, rx = 0) {
+        const geometry = new THREE.PlaneGeometry(w, h), material = new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide });
+        geometries.push(geometry); materials.push(material);
+        const mesh = new THREE.Mesh(geometry, material); mesh.position.set(x, y, z); mesh.rotation.set(rx, ry, 0); wallGroup.add(mesh);
+      }
+      function disposeWalls() {
+        if (wallGroup) scene.remove(wallGroup);
+        geometries.splice(0).forEach((g) => g.dispose()); materials.splice(0).forEach((m) => m.dispose());
+      }
+      function render() {
+        const scroll = room.scrollTop;
+        const entry = Math.min(1, scroll / Math.max(1, intro));
+        // Ease into the reference view: pull back, then look slightly right so
+        // the page sits at an angle on the left while the vertical tour begins.
+        const reveal = reduced.matches ? 0 : entry * entry * (3 - 2 * entry);
+        const down = Math.max(0, Math.min(maxViewTop, scroll - intro));
+        const depth = reveal * distance * .40;
+        const viewYaw = yaw - reveal * .13;
+        // Orbit around the point currently being explored, rather than turning
+        // the camera in place and losing the page when selecting a side.
+        const radius = (distance + depth) / zoom;
+        camera.position.set(
+          lateral + reveal * Math.max(0, width * .18 - 56) + Math.sin(viewYaw) * Math.cos(pitch) * radius,
+          pageHeight / 2 - height / 2 - down - Math.sin(pitch) * radius,
+          Math.cos(viewYaw) * Math.cos(pitch) * radius,
+        ).add(pan);
+        camera.rotation.set(pitch, viewYaw, 0, 'YXZ');
+        cubeShape.style.transform = `rotateX(${(-20 - pitch * 180 / Math.PI).toFixed(2)}deg) rotateY(${(35 - viewYaw * 180 / Math.PI).toFixed(2)}deg)`;
+        focusSections(down, reveal, viewYaw);
+        const separation = reduced.matches ? 0 : Math.min(1, Math.hypot(viewYaw, pitch) / .35);
+        page.classList.toggle('is-spatial', separation > .001);
+        page.style.setProperty('--room-text-depth', String(separation));
+        renderer.render(scene, camera); cssRenderer.render(cssScene, camera);
+      }
+      function resize() {
+        width = stage.clientWidth; height = stage.clientHeight;
+        if (!width || !height) return;
+        page.style.width = `${width}px`;
+        // CSS3DRenderer attaches objects during render. Measure only after the
+        // cloned page is in the DOM, otherwise its height is zero on first entry.
+        cssRenderer.setSize(width, height);
+        cssRenderer.render(cssScene, camera);
+        pageHeight = Math.max(height, page.offsetHeight);
+        measureSections();
+        maxViewTop = maxFocusedViewTop(sectionLayout, pageHeight, height);
+        distance = height / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)));
+        intro = height * .8;
+        room.style.setProperty('--room-travel', `${intro + maxViewTop}px`);
+        camera.aspect = width / height; camera.far = Math.max(100000, pageHeight * 4); camera.updateProjectionMatrix();
+        renderer.setSize(width, height, false); cssRenderer.setSize(width, height);
+        const root = getComputedStyle(document.documentElement);
+        const bg = root.getPropertyValue('--bg').trim();
+        scene.background = new THREE.Color(bg); disposeWalls(); wallGroup = new THREE.Group(); scene.add(wallGroup);
+        const roomWidth = width * 2.4, roomHeight = pageHeight + height, roomDepth = distance * 10;
+        panel(roomDepth, roomHeight, bg, -roomWidth / 2, 0, distance / 2, Math.PI / 2);
+        panel(roomDepth, roomHeight, bg, roomWidth / 2, 0, distance / 2, Math.PI / 2);
+        panel(roomWidth, roomDepth, bg, 0, -roomHeight / 2, distance / 2, 0, Math.PI / 2);
+        panel(roomWidth, roomDepth, bg, 0, roomHeight / 2, distance / 2, 0, Math.PI / 2);
+        render();
+      }
+      const onZoomIn = () => { zoom = Math.min(5, zoom * 1.3); render(); };
+      const onZoomOut = () => { zoom = Math.max(.25, zoom / 1.3); render(); };
+      const onReset = () => {
+        yaw = 0; pitch = 0; zoom = 1; lateral = 0; pan.set(0, 0, 0);
+        room.scrollTo({ top: 0, behavior: 'instant' });
+        render();
+      };
+      let cubeDrag = null, suppressCubeClick = false;
+      const cubeDown = (event) => {
+        if (event.button !== 0) return;
+        cubeDrag = { id: event.pointerId, startX: event.clientX, startY: event.clientY, x: event.clientX, y: event.clientY, active: false };
+      };
+      const cubeMove = (event) => {
+        if (!cubeDrag || cubeDrag.id !== event.pointerId) return;
+        if (!cubeDrag.active && Math.hypot(event.clientX - cubeDrag.startX, event.clientY - cubeDrag.startY) < 5) return;
+        if (!cubeDrag.active) { cubeDrag.active = true; cube.setPointerCapture(event.pointerId); }
+        event.preventDefault();
+        yaw -= (event.clientX - cubeDrag.x) * .008;
+        pitch = Math.max(-Math.PI * .48, Math.min(Math.PI * .48, pitch - (event.clientY - cubeDrag.y) * .008));
+        cubeDrag.x = event.clientX; cubeDrag.y = event.clientY;
+        render();
+      };
+      const cubeEnd = (event) => {
+        if (cubeDrag?.id !== event.pointerId) return;
+        if (cubeDrag.active) { suppressCubeClick = true; setTimeout(() => { suppressCubeClick = false; }, 0); }
+        cubeDrag = null;
+      };
+      const cubeClick = (event) => {
+        if (suppressCubeClick) { event.preventDefault(); event.stopPropagation(); suppressCubeClick = false; return; }
+        const face = event.target.closest('[data-cube-face]')?.dataset.cubeFace;
+        const entry = Math.min(1, room.scrollTop / Math.max(1, intro));
+        const reveal = reduced.matches ? 0 : entry * entry * (3 - 2 * entry);
+        const angles = { front: [0, 0], right: [Math.PI / 2, 0], back: [Math.PI, 0], left: [-Math.PI / 2, 0], top: [0, -Math.PI * .48], bottom: [0, Math.PI * .48] };
+        if (!angles[face]) return;
+        [yaw, pitch] = angles[face]; yaw += reveal * .13;
+        render();
+      };
+      const cubeKey = (event) => {
+        const step = .12;
+        if (event.key === 'ArrowLeft') yaw += step;
+        else if (event.key === 'ArrowRight') yaw -= step;
+        else if (event.key === 'ArrowUp') pitch = Math.min(Math.PI * .48, pitch + step);
+        else if (event.key === 'ArrowDown') pitch = Math.max(-Math.PI * .48, pitch - step);
+        else return;
+        event.preventDefault(); render();
+      };
+      cube.addEventListener('pointerdown', cubeDown); cube.addEventListener('pointermove', cubeMove);
+      cube.addEventListener('pointerup', cubeEnd); cube.addEventListener('pointercancel', cubeEnd);
+      cube.addEventListener('click', cubeClick); cube.addEventListener('keydown', cubeKey);
+      reset.addEventListener('click', onReset); zoomIn.addEventListener('click', onZoomIn); zoomOut.addEventListener('click', onZoomOut);
+      // Capture only after a real drag, so a normal click still reaches links.
+      const pointerDown = (event) => {
+        if (event.pointerType !== 'mouse' || (event.button !== 0 && event.button !== 2)) return;
+        const interactive = event.target instanceof Element && Boolean(event.target.closest('a[href], button, input, select, textarea, summary, [role=button]'));
+        // A primary press on an interactive element must never become a camera drag.
+        if (event.button === 0 && interactive) return;
+        drag = { id: event.pointerId, button: event.button, interactive, startX: event.clientX, startY: event.clientY, x: event.clientX, y: event.clientY, active: false };
+      };
+      const pointerMove = (event) => {
+        if (!drag || drag.id !== event.pointerId) return;
+        if (!drag.active && !hasRoomDragStarted(Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY), drag)) return;
+        if (!drag.active) {
+          drag.active = true;
+          stage.setPointerCapture(event.pointerId);
+          stage.classList.add('is-dragging');
+        }
+        event.preventDefault();
+        const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
+        drag.x = event.clientX; drag.y = event.clientY;
+        if (drag.button === 0) {
+          yaw -= dx * .004;
+          pitch = Math.max(-Math.PI * .48, Math.min(Math.PI * .48, pitch - dy * .004));
+        } else {
+          // Pan along the camera's own right and up axes, including its rotation.
+          const entry = Math.min(1, room.scrollTop / Math.max(1, intro));
+          const reveal = reduced.matches ? 0 : entry * entry * (3 - 2 * entry);
+          const unitsPerPixel = 2 * Math.max(camera.near, distance * (1 + reveal * .40) / zoom) * Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) / height;
+          pan.add(new THREE.Vector3(-dx * unitsPerPixel, dy * unitsPerPixel, 0).applyQuaternion(camera.quaternion));
+        }
+        render();
+      };
+      const pointerEnd = (event) => {
+        if (!drag || drag.id !== event.pointerId) return;
+        if (drag.active && drag.button === 0) {
+          suppressClick = true;
+          setTimeout(() => { suppressClick = false; }, 0);
+        }
+        if (stage.hasPointerCapture(event.pointerId)) stage.releasePointerCapture(event.pointerId);
+        stage.classList.remove('is-dragging'); drag = null;
+      };
+      const preventDragClick = (event) => {
+        if (!suppressClick) return;
+        suppressClick = false; event.preventDefault(); event.stopImmediatePropagation();
+      };
+      const contextMenu = (event) => event.preventDefault();
+      stage.addEventListener('pointerdown', pointerDown);
+      window.addEventListener('pointermove', pointerMove);
+      window.addEventListener('pointerup', pointerEnd);
+      window.addEventListener('pointercancel', pointerEnd);
+      stage.addEventListener('click', preventDragClick, true);
+      stage.addEventListener('contextmenu', contextMenu);
+      const click = (event) => {
+        const target = event.target;
+        if (target.closest('[data-room-open]')) { onReset(); return; }
+        const menu = target.closest('[data-menu-toggle]');
+        if (menu) { const expanded = navCopy.classList.toggle('is-open'); menu.setAttribute('aria-expanded', String(expanded)); return; }
+        const theme = target.closest('[data-theme-option]');
+        if (theme) {
+          document.querySelector(`[data-theme-option][data-value="${theme.dataset.value}"]`)?.click();
+          const selected = document.documentElement.getAttribute('data-theme');
+          navCopy.querySelectorAll('[data-theme-option]').forEach((option) => {
+            option.setAttribute('aria-pressed', String(option.dataset.value === selected));
+          });
+          resize();
+          return;
+        }
+        if (target.closest('[data-consent-settings]')) { exit(); document.querySelector('[data-consent-settings]')?.click(); return; }
+        const link = target.closest('a');
+        if (!link || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || link.target === '_blank') return;
+        const url = new URL(link.href, location.href);
+        if (url.pathname !== location.pathname || !url.hash) return;
+        const destination = targets.get(decodeURIComponent(url.hash.slice(1)));
+        if (!destination) return;
+        event.preventDefault();
+        let top = 0, el = destination;
+        while (el && el !== page) { top += el.offsetTop || 0; el = el.offsetParent; }
+        room.scrollTo({ top: intro + top, behavior: reduced.matches ? 'instant' : 'smooth' });
+        navCopy.classList.remove('is-open');
+        navCopy.querySelector('[data-menu-toggle]')?.setAttribute('aria-expanded', 'false');
+      };
+      page.addEventListener('click', click); room.addEventListener('scroll', render, { passive: true });
+      window.addEventListener('resize', resize); reduced.addEventListener?.('change', render);
+      cleanup = () => {
+        cube.removeEventListener('pointerdown', cubeDown); cube.removeEventListener('pointermove', cubeMove);
+        cube.removeEventListener('pointerup', cubeEnd); cube.removeEventListener('pointercancel', cubeEnd);
+        cube.removeEventListener('click', cubeClick); cube.removeEventListener('keydown', cubeKey);
+        reset.removeEventListener('click', onReset); zoomIn.removeEventListener('click', onZoomIn); zoomOut.removeEventListener('click', onZoomOut);
+        page.removeEventListener('click', click); room.removeEventListener('scroll', render); window.removeEventListener('resize', resize);
+        reduced.removeEventListener?.('change', render);
+        stage.removeEventListener('pointerdown', pointerDown); window.removeEventListener('pointermove', pointerMove);
+        window.removeEventListener('pointerup', pointerEnd); window.removeEventListener('pointercancel', pointerEnd);
+        stage.removeEventListener('click', preventDragClick, true); stage.removeEventListener('contextmenu', contextMenu);
+        stage.classList.remove('is-dragging');
+        disposeWalls(); renderer.dispose(); renderer.domElement.remove(); cssRenderer.domElement.remove();
+      };
+      resize();
+    } catch (error) {
+      renderer?.dispose(); renderer?.domElement.remove();
+      console.error('Unable to start 3D experience', error);
+      status.classList.add('room-error');
+      status.textContent = es ? 'No se ha podido iniciar la experiencia 3D. Puedes volver a la web.' : 'The 3D experience could not start. You can return to the website.';
+    }
+  });
+}
