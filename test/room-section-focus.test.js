@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
-import { maxFocusedViewTop, sectionFocusWeights } from '../src/scripts/room-section-focus.js';
+import { maxFocusedViewTop, sectionFocusWeights, sectionOverlapOpacities } from '../src/scripts/room-section-focus.js';
 
 const viewportHeight = 800;
 const sections = [
@@ -44,4 +44,24 @@ test('a short final section can reach full focus at the end of the tour', () => 
 
 test('a tall final section retains its natural scroll length', () => {
   assert.equal(maxFocusedViewTop(sections, 3500, viewportHeight), 2700);
+});
+
+test('a section covered by its enlarged neighbour fades out, and only that one', () => {
+  const layout = [
+    { sectionTop: 0, sectionHeight: 1000, blankTop: 0, blankBottom: 0 },
+    { sectionTop: 1000, sectionHeight: 1000, blankTop: 100, blankBottom: 0 },
+  ];
+  // Boundary 400px above the middle: the next section grows 200px upwards.
+  assert.deepEqual(sectionOverlapOpacities(layout, [1, 1.5], 1000, 800), [0, 1]);
+  // Boundary 400px below the middle: the current section grows downwards.
+  assert.deepEqual(sectionOverlapOpacities(layout, [1.5, 1], 200, 800), [1, 0]);
+});
+
+test('sections stay visible while the blank space between them absorbs the growth', () => {
+  const layout = [
+    { sectionTop: 0, sectionHeight: 1000, blankTop: 0, blankBottom: 0 },
+    { sectionTop: 1000, sectionHeight: 1000, blankTop: 100, blankBottom: 0 },
+  ];
+  assert.deepEqual(sectionOverlapOpacities(layout, [1, 1.1], 1000, 800), [1, 1]);
+  assert.deepEqual(sectionOverlapOpacities(layout, [1, 1], 1000, 800), [1, 1]);
 });

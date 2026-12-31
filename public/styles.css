@@ -1836,6 +1836,8 @@ main.container .section > h2 {
 .room-home:hover, .room-close:hover, .room-zoom button:hover { color: var(--accent); border-color: var(--accent); }
 @media (max-width: 720px) {
   .room-view-controls { right: .75rem; bottom: max(.75rem, env(safe-area-inset-bottom)); }
+  /* Let the footer scroll clear of the view cube and its buttons. */
+  .room-page .footer { padding-bottom: 190px; }
   /* Prevent the extruded title and portrait from crossing the open menu. */
   .room-page:has(.nav.is-open) main { visibility: hidden; }
   .room-page.is-spatial .nav.is-open .nav-panel { background: var(--bg); color: var(--ink); --nav-ink: var(--ink); --nav-mute: var(--mute); }
