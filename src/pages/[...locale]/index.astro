@@ -17,16 +17,19 @@ const cvPdf = cvPdfPath(locale);
   <Nav locale={locale} path={PATH} />
   <main id="main" tabindex="-1">
     <header class="hero" id="home" data-hero-depth>
+      <!-- Only one portrait shows per theme. Lazy loading keeps the browser from
+           downloading the one hidden with display: none. -->
       <img
         class="hero-photo hero-photo--dark"
         src="/img/dbh-wall.jpg"
         alt={t.hero.portraitAlt}
         width="1920"
         height="1080"
+        loading="lazy"
         fetchpriority="high"
       />
       <div class="hero-photo hero-photo--light">
-        <img src="/img/dbh-portrait-transparent.png" alt={t.hero.portraitAlt} width="1672" height="941" />
+        <img src="/img/dbh-portrait-transparent.png" alt={t.hero.portraitAlt} width="1672" height="941" loading="lazy" fetchpriority="high" />
       </div>
       <div class="container hero-inner">
         <div class="hero-copy">
@@ -193,7 +196,7 @@ const cvPdf = cvPdfPath(locale);
       </footer>
     </section>
   </main>
-  <section class="room-experience" data-room hidden aria-label={locale === "es" ? "Experiencia 3D" : "3D experience"}>
+  <section class="room-experience" data-room hidden role="dialog" aria-label={locale === "es" ? "Experiencia 3D" : "3D experience"}>
     <div class="room-sticky">
       <div class="room-canvas" data-room-canvas aria-hidden="true"></div>
       <div class="room-stage" data-room-stage></div>

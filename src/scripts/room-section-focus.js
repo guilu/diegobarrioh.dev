@@ -54,3 +54,22 @@ export function maxFocusedViewTop(sections, pageHeight, viewportHeight) {
     : last.sectionTop + viewportHeight * .05;
   return Math.max(naturalEnd, focusEnd - viewportHeight * .45);
 }
+
+// Focused sections are drawn larger, scaled from the middle of the viewport, so
+// they can spill over a neighbour. A neighbour starts to fade when the spill has
+// used most of the blank space between both contents (which is enlarged with its
+// section), and is gone by the time the texts would touch.
+export function sectionOverlapOpacities(sections, scales, viewTop, viewportHeight) {
+  const opacities = sections.map(() => 1);
+  for (let i = 0; i < sections.length - 1; i++) {
+    const current = sections[i], next = sections[i + 1];
+    // Positive when the shared boundary sits above the middle of the viewport.
+    const above = viewTop + viewportHeight / 2 - next.sectionTop;
+    const spill = above * (scales[i + 1] - scales[i]);
+    if (spill <= 0) continue;
+    const blank = Math.max(1, (current.blankBottom || 0) * scales[i] + (next.blankTop || 0) * scales[i + 1]);
+    const covered = above > 0 ? i : i + 1;
+    opacities[covered] = Math.min(opacities[covered], 1 - smoothstep((spill / blank - .75) / .25));
+  }
+  return opacities;
+}

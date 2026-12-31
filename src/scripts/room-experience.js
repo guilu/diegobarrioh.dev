@@ -1,5 +1,5 @@
 import { hasRoomDragStarted } from "./room-pointer.js";
-import { maxFocusedViewTop, sectionFocusWeights } from "./room-section-focus.js";
+import { maxFocusedViewTop, sectionFocusWeights, sectionOverlapOpacities } from "./room-section-focus.js";
 
 export function initRoomExperience() {
   const open = document.querySelector('[data-room-open]');
@@ -17,18 +17,28 @@ export function initRoomExperience() {
   const nav = document.querySelector('[data-nav-root]');
   if (!open || !room || !close || !container || !stage || !status || !cube || !cubeShape || !reset || !zoomIn || !zoomOut || !main || !nav) return;
   const es = document.documentElement.lang.startsWith('es');
-  let cleanup = () => {}, generation = 0, previousOverflow = '';
+  let cleanup = () => {}, generation = 0, previousOverflow = '', inerted = [];
+  // Keep keyboard and screen readers out of the page behind the overlay. The
+  // consent banner is painted above it, so that one stays usable.
+  function lockBackground() {
+    inerted = Array.from(document.body.children)
+      .filter((el) => el !== room && !el.inert && !el.matches('[data-consent-banner], script'));
+    inerted.forEach((el) => { el.inert = true; });
+  }
+  function unlockBackground() { inerted.forEach((el) => { el.inert = false; }); inerted = []; }
   function exit() {
     generation++; cleanup(); cleanup = () => {};
-    stage.replaceChildren(); container.replaceChildren(); room.hidden = true;
+    stage.replaceChildren(); container.replaceChildren(); room.hidden = true; unlockBackground();
     document.body.style.overflow = previousOverflow; open.focus();
   }
   close.addEventListener('click', exit);
   document.addEventListener('keydown', (event) => { if (!room.hidden && event.key === 'Escape') exit(); });
   open.addEventListener('click', async () => {
+    // A second scene over the first would leave the page scroll locked on exit.
+    if (!room.hidden) return;
     const current = ++generation;
     previousOverflow = document.body.style.overflow; document.body.style.overflow = 'hidden';
-    room.hidden = false; room.scrollTop = 0; close.focus({ preventScroll: true });
+    room.hidden = false; room.scrollTop = 0; lockBackground(); close.focus({ preventScroll: true });
     status.classList.remove('room-error');
     status.textContent = es ? 'Scroll: recorrer · Arrastrar: rotar · Botón derecho: desplazar' : 'Scroll: explore · Drag: rotate · Right drag: pan';
     let renderer;
@@ -37,6 +47,7 @@ export function initRoomExperience() {
       if (current !== generation) return;
       const page = document.createElement('div'); page.className = 'room-page';
       const navCopy = nav.cloneNode(true), mainCopy = main.cloneNode(true);
+      navCopy.inert = false; mainCopy.inert = false;
       // A local background lets the original lighten blend work in the CSS3D
       // layer, which cannot blend directly with the separate WebGL canvas.
       const portrait = mainCopy.querySelector('.hero-photo');
@@ -81,17 +92,31 @@ export function initRoomExperience() {
         return top;
       }
       function measureSections() {
-        sectionLayout = sections.map((element) => ({ element, sectionTop: offsetFromPage(element), sectionHeight: element.offsetHeight, contentWidth: element.querySelector('.container')?.offsetWidth || element.offsetWidth }));
+        sectionLayout = sections.map((element) => ({ element, sectionTop: offsetFromPage(element), sectionHeight: element.offsetHeight, contentWidth: element.querySelector('.container')?.offsetWidth || element.offsetWidth, ...blankEdges(element) }));
+      }
+      // Empty space above and below a section's content: how far a neighbour can
+      // grow over it before the two texts touch.
+      function blankEdges(element) {
+        const content = element.querySelector('.container');
+        if (!content) return { blankTop: 0, blankBottom: 0 };
+        const { paddingTop, paddingBottom } = getComputedStyle(content);
+        const top = offsetFromPage(content) - offsetFromPage(element);
+        return {
+          blankTop: top + parseFloat(paddingTop),
+          blankBottom: Math.max(0, element.offsetHeight - top - content.offsetHeight) + parseFloat(paddingBottom),
+        };
       }
       function focusSections(viewTop, reveal, viewYaw) {
         const weights = sectionFocusWeights(sectionLayout, viewTop, height);
         const angle = Math.max(-.7, Math.min(.7, viewYaw));
+        const scales = [];
         sectionLayout.forEach(({ element, contentWidth }, index) => {
           const weight = reduced.matches ? 0 : reveal * weights[index];
           // Bring the content nearer while keeping its full width on screen.
           const maxForward = Math.max(0, camera.position.z - contentWidth * distance / (width * .94));
           const forward = Math.max(0, Math.min(camera.position.z * .42, distance * .65, maxForward));
           const centerX = Math.max(-width * .75, Math.min(width * .75, camera.position.x - Math.tan(angle) * (camera.position.z - forward)));
+          scales[index] = weight < .001 ? 1 : camera.position.z / (camera.position.z - forward * weight);
           if (weight < .001) {
             element.style.transform = '';
             element.style.zIndex = '';
@@ -103,6 +128,12 @@ export function initRoomExperience() {
           element.style.transform = `translate3d(${(centerX * weight).toFixed(2)}px, 0, ${(forward * weight).toFixed(2)}px) rotateY(${(angle * weight).toFixed(4)}rad)`;
           element.style.zIndex = '1';
           element.style.willChange = 'transform';
+        });
+        // The enlarged section can grow over its neighbour; fade that one out.
+        sectionOverlapOpacities(sectionLayout, scales, viewTop, height).forEach((opacity, index) => {
+          const { style } = sectionLayout[index].element;
+          style.opacity = opacity < 1 ? opacity.toFixed(3) : '';
+          style.visibility = opacity === 0 ? 'hidden' : '';
         });
       }
       function panel(w, h, color, x, y, z, ry = 0, rx = 0) {
