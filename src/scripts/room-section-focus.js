@@ -73,3 +73,12 @@ export function sectionOverlapOpacities(sections, scales, viewTop, viewportHeigh
   }
   return opacities;
 }
+
+// Scroll position that shows a block at the given scale (measured from the
+// middle of the viewport) inside the area left free by the controls: centred
+// when it fits, otherwise from its beginning.
+export function framedViewTop({ top, height }, scale, viewportHeight, { safeTop, safeBottom }) {
+  const free = viewportHeight - safeTop - safeBottom;
+  const start = safeTop + Math.max(0, (free - height * scale) / 2);
+  return top - viewportHeight / 2 - (start - viewportHeight / 2) / scale;
+}

@@ -135,13 +135,15 @@ Two things worth knowing before you go looking for them:
 npm test
 ```
 
-Node's built-in runner (`node --test`), 14 tests across 3 files. They cover the parts that break quietly rather than loudly:
+Node's built-in runner (`node --test`). The tests cover the parts that break quietly rather than loudly:
 
 | File | What it guards |
 |---|---|
 | `analytics-consent.test.js` | Rejecting consent leaves no cookie and loads no tag |
 | `intent-analytics.test.js` | Click classification never captures the URL or the email address |
 | `robots.test.js` | `robots.txt` announces exactly the sitemap Search Console is configured for |
+| `tour-director.test.js` | The guided 3D tour advances, pauses, yields to the visitor and ends; scenes are framed clear of its controls |
+| `tour-invite.test.js` | The tour is only offered to someone who has not touched the page |
 
 ---
 

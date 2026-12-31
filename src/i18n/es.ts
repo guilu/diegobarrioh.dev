@@ -78,6 +78,21 @@ const es: Content = {
       contactAction: "Hablemos",
       portraitAlt: "Retrato de Diego Barrio H.",
     },
+    tour: {
+      invite: "Te lo cuento en 30 segundos",
+      label: "Visita guiada",
+      start: "Visita guiada",
+      pause: "Pausar",
+      resume: "Reanudar visita",
+      next: "Siguiente",
+      replay: "Repetir visita",
+      exit: "Salir",
+      captions: {
+        intro: "Hola, soy Diego. Llevo más de 15 años construyendo sistemas de banca y pagos con Java, y ahora también con IA.",
+        experience: "Banca online, core bancario y pagos para movilidad: siempre en sistemas que no pueden fallar.",
+        contact: "¿Buscas un backend senior, o llevar la IA a los sistemas que ya tienes? Hablemos.",
+      },
+    },
     metrics: [
       { value: "15+", label: "años entregando software en producción" },
       { value: "4", label: "sectores críticos: banca, fintech, movilidad, enterprise" },

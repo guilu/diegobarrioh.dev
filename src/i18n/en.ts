@@ -78,6 +78,21 @@ const en: Content = {
       contactAction: "Let's talk",
       portraitAlt: "Portrait of Diego Barrio H.",
     },
+    tour: {
+      invite: "Take the 30-second tour",
+      label: "Guided tour",
+      start: "Guided tour",
+      pause: "Pause",
+      resume: "Resume tour",
+      next: "Next",
+      replay: "Replay tour",
+      exit: "Exit",
+      captions: {
+        intro: "Hi, I'm Diego. I have spent 15+ years building banking and payment systems in Java, and now with AI too.",
+        experience: "Online banking, core banking and payments for mobility: always in systems that cannot fail.",
+        contact: "Looking for a senior backend engineer, or to bring AI into the systems you already run? Let’s talk.",
+      },
+    },
     metrics: [
       { value: "15+", label: "years shipping production software" },
       { value: "4", label: "critical industries: banking, fintech, mobility, enterprise" },

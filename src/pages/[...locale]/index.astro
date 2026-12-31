@@ -196,11 +196,22 @@ const cvPdf = cvPdfPath(locale);
       </footer>
     </section>
   </main>
+  <!-- Appears after `data-idle` ms without interaction. -->
+  <button class="btn primary tour-invite" type="button" data-tour-invite data-idle="6000" hidden>{t.tour.invite}</button>
   <section class="room-experience" data-room hidden role="dialog" aria-label={locale === "es" ? "Experiencia 3D" : "3D experience"}>
     <div class="room-sticky">
       <div class="room-canvas" data-room-canvas aria-hidden="true"></div>
       <div class="room-stage" data-room-stage></div>
       <p class="room-status" data-room-status aria-live="polite"></p>
+      <div class="tour-bar" data-tour-bar data-tour-text={JSON.stringify(t.tour)} role="group" aria-label={t.tour.label} hidden>
+        <p class="tour-step" data-tour-step hidden></p>
+        <p class="tour-caption" data-tour-caption aria-live="polite" hidden></p>
+        <div class="tour-actions">
+          <button class="btn primary" type="button" data-tour-play>{t.tour.start}</button>
+          <button class="btn" type="button" data-tour-next hidden>{t.tour.next}</button>
+          <button class="btn ghost" type="button" data-tour-exit hidden>{t.tour.exit}</button>
+        </div>
+      </div>
       <div class="room-view-controls" aria-label={locale === "es" ? "Controles de vista 3D" : "3D view controls"}>
         <button class="room-home" type="button" data-room-reset aria-label={locale === "es" ? "Restablecer vista" : "Reset view"} title={locale === "es" ? "Restablecer vista" : "Reset view"}>
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v9h13v-9M9.5 19v-5h5v5" /></svg>
@@ -227,7 +238,9 @@ const cvPdf = cvPdfPath(locale);
   </section>
   <script>
     import { initRoomExperience } from "../../scripts/room-experience.js";
+    import { initTourInvite } from "../../scripts/tour-invite.js";
     initRoomExperience();
+    initTourInvite({ window, document });
   </script>
   <script>
     import { initHeroDepth } from "../../scripts/hero-depth.js";
