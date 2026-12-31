@@ -1851,6 +1851,12 @@ main.container .section > h2 {
 .tour-bar .btn { padding: 10px 16px; font-size: 15px; }
 .tour-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 .is-touring .tour-bar { left: auto; right: 190px; width: 430px; padding: 16px 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--bg); box-shadow: 0 12px 32px rgba(33, 29, 26, .12); }
+.tour-chapters { display: flex; gap: 4px; margin-bottom: 10px; }
+.tour-chapters span { flex: 1; height: 3px; border-radius: 2px; background: var(--line); transition: background .3s; }
+.tour-chapters .is-done { background: var(--accent); }
+.tour-previous[aria-disabled="true"] { opacity: .4; cursor: default; }
+/* Set on whatever the tour leaves in the background; links keep working. */
+.room-page main > section :is(h2, h3, p, .tl-period, .taglist, .proj-arrow, .lab-cta, .crow, .btn, .contact-mail, .footer-inner) { opacity: var(--tour-fade, 1); }
 .tour-step { margin-bottom: 4px; color: var(--mute); font-size: 14px; font-variant-numeric: tabular-nums; }
 .tour-caption { margin-bottom: 14px; color: var(--ink); font-size: 17px; line-height: 1.45; }
 /* The cookie banner sits on the bottom edge: go above it, or wait for it. */
@@ -1861,6 +1867,7 @@ body:has([data-consent-banner]:not([hidden])) .tour-invite { bottom: 180px; }
   .tour-invite { right: 50%; transform: translateX(50%); }
   .is-touring .tour-bar { left: .75rem; right: .75rem; bottom: max(.75rem, env(safe-area-inset-bottom)); width: auto; max-width: 560px; margin-inline: auto; }
   .tour-caption { font-size: 16px; }
+  .tour-bar .btn { padding-inline: 13px; }
   body:has([data-consent-banner]:not([hidden])) .tour-invite { display: none; }
 }
 @media print { .tour-invite { display: none; } }

@@ -4,7 +4,9 @@ import { createTourDirector } from "./tour-director.js";
 import { TOUR_SCENES, tourTravelTime } from "./tour-scenes.js";
 
 // Height kept free at the bottom of the viewport for the guided tour bar.
-const TOUR_BAR_SPACE = 210;
+const TOUR_BAR_SPACE = 220;
+// How visible the rest of the page stays while the tour shows one part of it.
+const TOUR_DIMMED = .3;
 
 export function initRoomExperience() {
   const open = document.querySelector('[data-room-open]');
@@ -25,10 +27,12 @@ export function initRoomExperience() {
   const tourCaption = document.querySelector('[data-tour-caption]');
   const tourStep = document.querySelector('[data-tour-step]');
   const tourPlay = document.querySelector('[data-tour-play]');
+  const tourChapters = document.querySelector('[data-tour-chapters]');
+  const tourPrevious = document.querySelector('[data-tour-previous]');
   const tourNext = document.querySelector('[data-tour-next]');
   const tourExit = document.querySelector('[data-tour-exit]');
   const tourInvite = document.querySelector('[data-tour-invite]');
-  if (!tourBar || !tourCaption || !tourStep || !tourPlay || !tourNext || !tourExit) return;
+  if (!tourBar || !tourCaption || !tourStep || !tourPlay || !tourNext || !tourPrevious || !tourChapters || !tourExit) return;
   const tourText = JSON.parse(tourBar.dataset.tourText);
   const es = document.documentElement.lang.startsWith('es');
   let cleanup = () => {}, generation = 0, previousOverflow = '', inerted = [];
@@ -100,6 +104,9 @@ export function initRoomExperience() {
       const pan = new THREE.Vector3();
       // While the tour moves, this holds the exact position; scrollTop only
       // follows it, because browsers round it and the camera would shake.
+      // `tourDim` is how much the tour darkens the rest of the page, and
+      // `tourSpot` how much it also singles out one card in its section.
+      let tourDim = 0, tourSpot = 0, spotTarget = null;
       let tourScroll = null, tourFrom = null, tourFrame = 0, tourTime = 0;
       const viewScroll = () => tourScroll ?? room.scrollTop;
       const sections = Array.from(mainCopy.querySelectorAll(':scope > section'));
@@ -131,10 +138,25 @@ export function initRoomExperience() {
         const maxForward = Math.max(0, cameraZ - contentWidth * distance / (width * .94));
         return Math.max(0, Math.min(cameraZ * .42, distance * .65, maxForward));
       }
+      // Faded through a variable that the texts read: opacity on the section
+      // itself would flatten its 3D and make the titles jump.
+      function setFade(element, value) {
+        if (value > .995) element.style.removeProperty('--tour-fade');
+        else element.style.setProperty('--tour-fade', value.toFixed(2));
+      }
+      function dimSections(weights) {
+        sectionLayout.forEach(({ element }, index) => setFade(element, 1 - (1 - TOUR_DIMMED) * tourDim * (1 - weights[index])));
+        if (!spotTarget) return;
+        const others = [...spotTarget.parentElement.children, ...spotTarget.closest('.container').children];
+        others.filter((element) => !element.contains(spotTarget))
+          .forEach((element) => setFade(element, 1 - (1 - TOUR_DIMMED) * tourSpot));
+        if (!tourSpot) spotTarget = null;
+      }
       function focusSections(viewTop, reveal, viewYaw) {
         const weights = sectionFocusWeights(sectionLayout, viewTop, height);
         const angle = Math.max(-.7, Math.min(.7, viewYaw));
         const scales = [];
+        dimSections(weights);
         sectionLayout.forEach(({ element, contentWidth }, index) => {
           const weight = reduced.matches ? 0 : reveal * weights[index];
           const forward = focusForward(contentWidth, camera.position.z);
@@ -245,6 +267,10 @@ export function initRoomExperience() {
         const mix = (from, to) => from + (to - from) * eased;
         tourScroll = mix(tourFrom.scroll, sceneScroll(director.scene));
         yaw = mix(tourFrom.yaw, 0); pitch = mix(tourFrom.pitch, 0); zoom = mix(tourFrom.zoom, 1);
+        // The cover introduces the whole page, so nothing is dimmed there.
+        tourDim = mix(tourFrom.dim, director.index > 0 ? 1 : 0);
+        tourSpot = mix(tourFrom.spot, director.scene.spotlight ? 1 : 0);
+        if (director.scene.spotlight) spotTarget = targets.get(director.scene.target);
         pan.copy(tourFrom.pan).multiplyScalar(1 - eased);
         room.scrollTop = tourScroll;
         render();
@@ -257,15 +283,25 @@ export function initRoomExperience() {
         placeTour();
         tourFrame = requestAnimationFrame(tourLoop);
       }
+      // Give the page its full contrast back once the tour lets go of it.
+      function releaseDim(now) {
+        const step = reduced.matches ? 1 : Math.min(100, now - tourTime) / 400; tourTime = now;
+        tourDim = Math.max(0, tourDim - step); tourSpot = Math.max(0, tourSpot - step);
+        render();
+        if (tourDim || tourSpot) tourFrame = requestAnimationFrame(releaseDim);
+      }
       function onTourChange() {
         cancelAnimationFrame(tourFrame);
         const { state } = director;
-        if (state === 'free' || state === 'finished') { tourScroll = null; tourScene = -1; }
+        if (state === 'free' || state === 'finished') {
+          tourScroll = null; tourScene = -1;
+          tourTime = performance.now(); tourFrame = requestAnimationFrame(releaseDim);
+        }
         else {
           syncTourBar();
           if (tourScene !== director.index) {
             tourScene = director.index;
-            tourFrom = { scroll: viewScroll(), yaw, pitch, zoom, pan: pan.clone() };
+            tourFrom = { scroll: viewScroll(), yaw, pitch, zoom, pan: pan.clone(), dim: tourDim, spot: tourSpot };
           }
           placeTour();
           if (state === 'playing') { tourTime = performance.now(); tourFrame = requestAnimationFrame(tourLoop); }
@@ -276,18 +312,23 @@ export function initRoomExperience() {
         const { state, index, manual } = director;
         const active = state === 'playing' || state === 'paused';
         const shown = active || state === 'finished';
-        const label = { ready: tourText.start, playing: tourText.pause, paused: tourText.resume, free: tourText.resume, finished: tourText.replay }[state];
+        const label = { ready: tourText.start, playing: tourText.pause, paused: tourText.resume, free: tourText.resumeTour, finished: tourText.replay }[state];
         const caption = shown ? tourText.captions[TOUR_SCENES[index].id] : '';
         room.classList.toggle('is-touring', shown);
         // Rewriting the same text would make screen readers repeat it.
         if (tourCaption.textContent !== caption) tourCaption.textContent = caption;
         tourCaption.hidden = !shown; tourStep.hidden = !shown; tourExit.hidden = !shown;
-        tourStep.textContent = `${index + 1} / ${TOUR_SCENES.length}`;
+        tourStep.textContent = `${index + 1} / ${TOUR_SCENES.length} · ${tourText.chapters[TOUR_SCENES[index].id]}`;
+        tourChapters.hidden = !shown;
+        Array.from(tourChapters.children).forEach((mark, i) => mark.classList.toggle('is-done', i <= index));
+        tourPrevious.hidden = !shown;
+        tourPrevious.setAttribute('aria-disabled', String(index === 0));
         tourPlay.textContent = label; tourPlay.hidden = manual && active;
         tourNext.hidden = !active;
         // Do not drop the keyboard when the focused button goes away.
         if (tourPlay.hidden && document.activeElement === tourPlay) tourNext.focus({ preventScroll: true });
         else if (tourNext.hidden && document.activeElement === tourNext) tourPlay.focus({ preventScroll: true });
+        else if (tourPrevious.hidden && document.activeElement === tourPrevious) tourPlay.focus({ preventScroll: true });
         else if (tourExit.hidden && document.activeElement === tourExit) tourPlay.focus({ preventScroll: true });
       }
       function startTour() {
@@ -301,6 +342,9 @@ export function initRoomExperience() {
         else director.resume();
       };
       const onTourNext = () => director.next();
+      const onTourPrevious = () => director.previous();
+      // Coming back to the tab must not set the page moving by surprise.
+      const onHidden = () => { if (document.hidden) director.pause(); };
       const inTourBar = (event) => event.target instanceof Element && Boolean(event.target.closest('[data-tour-bar]'));
       const takeOver = (event) => { if (!inTourBar(event)) director.interrupt(); };
       const takeOverKey = (event) => {
@@ -318,7 +362,8 @@ export function initRoomExperience() {
       };
       const onReducedChange = () => { director.setManual(reduced.matches); render(); };
       const tourListeners = [
-        [tourPlay, 'click', onTourPlay], [tourNext, 'click', onTourNext],
+        [tourPlay, 'click', onTourPlay], [tourNext, 'click', onTourNext], [tourPrevious, 'click', onTourPrevious],
+        [document, 'visibilitychange', onHidden],
         [room, 'wheel', () => director.interrupt(), { passive: true }],
         [room, 'pointerdown', takeOver, true], [room, 'click', takeOver, true],
         [room, 'keydown', takeOverKey, true], [stage, 'focusin', takeOver],

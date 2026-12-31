@@ -2,6 +2,7 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Nav from "../../components/Nav.astro";
 import { cvPdfPath, getContent, localeStaticPaths, localizePath, type Locale } from "../../i18n";
+import { TOUR_SCENES } from "../../scripts/tour-scenes.js";
 import { CALENDLY_URL, EMAIL, GITHUB_URL, LAB_URL, LINKEDIN_URL } from "../../i18n/shared";
 
 export const getStaticPaths = localeStaticPaths;
@@ -77,8 +78,8 @@ const cvPdf = cvPdfPath(locale);
           <h2>{t.experienceHead.title}</h2>
         </div>
         <div class="timeline">
-          {t.experience.map((item) => (
-            <div class:list={["tl-item", "reveal", { "is-current": item.current }]}>
+          {t.experience.map((item, i) => (
+            <div id={i === 2 ? "experience-earlier" : undefined} class:list={["tl-item", "reveal", { "is-current": item.current }]}>
               <div class="tl-period">
                 {item.period}
                 {item.current && <span class="tl-current">{t.currentBadge}</span>}
@@ -204,10 +205,14 @@ const cvPdf = cvPdfPath(locale);
       <div class="room-stage" data-room-stage></div>
       <p class="room-status" data-room-status aria-live="polite"></p>
       <div class="tour-bar" data-tour-bar data-tour-text={JSON.stringify(t.tour)} role="group" aria-label={t.tour.label} hidden>
+        <div class="tour-chapters" data-tour-chapters aria-hidden="true" hidden>
+          {TOUR_SCENES.map(() => <span></span>)}
+        </div>
         <p class="tour-step" data-tour-step hidden></p>
         <p class="tour-caption" data-tour-caption aria-live="polite" hidden></p>
         <div class="tour-actions">
           <button class="btn primary" type="button" data-tour-play>{t.tour.start}</button>
+          <button class="btn tour-previous" type="button" data-tour-previous aria-label={t.tour.previous} title={t.tour.previous} hidden>←</button>
           <button class="btn" type="button" data-tour-next hidden>{t.tour.next}</button>
           <button class="btn ghost" type="button" data-tour-exit hidden>{t.tour.exit}</button>
         </div>

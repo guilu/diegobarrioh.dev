@@ -88,17 +88,23 @@ export interface Contact {
   socials: { ico: string; label: string; handle: string; href: string }[];
 }
 
+type TourSceneId = "intro" | "experience" | "career" | "projects" | "skills" | "lab" | "skynet" | "contact";
+
 /** Guided 3D tour. Captions are keyed by scene id, see scripts/tour-scenes.js. */
 export interface Tour {
   invite: string;
   label: string;
   start: string;
   pause: string;
+  /** Shown on its own, once the visitor has taken over. */
+  resumeTour: string;
   resume: string;
+  previous: string;
   next: string;
   replay: string;
   exit: string;
-  captions: Record<"intro" | "experience" | "projects" | "skills" | "lab" | "skynet" | "contact", string>;
+  captions: Record<TourSceneId, string>;
+  chapters: Record<TourSceneId, string>;
 }
 
 export interface Home {

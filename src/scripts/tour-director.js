@@ -45,6 +45,8 @@ export function createTourDirector({ scenes, travelTime = (scene) => scene.trave
       else if (state === "paused" && !manual) change("playing");
     },
     next,
+    /** Also from the end of the tour; on the first scene there is nowhere to go. */
+    previous() { if (state !== "ready" && index > 0) enter(index - 1); },
     /** The visitor moved the view: stop at once and leave it to them. */
     interrupt() { if (state === "playing" || state === "paused") change("free"); },
     setManual(value) {

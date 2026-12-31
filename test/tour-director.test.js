@@ -41,6 +41,18 @@ test("an interruption stops the tour, and resuming travels to the scene again", 
   assert.deepEqual([tour.state, tour.index, tour.progress], ["playing", 1, 0]);
 });
 
+test("previous goes back one scene, also from the end, and stops at the first", () => {
+  const tour = createTourDirector({ scenes });
+  tour.previous();
+  assert.equal(tour.state, "ready");
+  tour.start(); tour.tick(120); tour.previous();
+  assert.deepEqual([tour.state, tour.index, tour.progress], ["playing", 0, 1]);
+  tour.next(); tour.next();
+  assert.equal(tour.state, "finished");
+  tour.previous();
+  assert.deepEqual([tour.state, tour.index, tour.progress], ["playing", 0, 0]);
+});
+
 test("moving the view before the tour starts or after it ends changes nothing", () => {
   const tour = createTourDirector({ scenes });
   tour.interrupt();
