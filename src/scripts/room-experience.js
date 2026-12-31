@@ -1,7 +1,7 @@
 import { hasRoomDragStarted } from "./room-pointer.js";
 import { framedViewTop, maxFocusedViewTop, sectionFocusWeights, sectionOverlapOpacities } from "./room-section-focus.js";
 import { createTourDirector } from "./tour-director.js";
-import { TOUR_SCENES } from "./tour-scenes.js";
+import { TOUR_SCENES, tourTravelTime } from "./tour-scenes.js";
 
 // Height kept free at the bottom of the viewport for the guided tour bar.
 const TOUR_BAR_SPACE = 210;
@@ -222,15 +222,16 @@ export function initRoomExperience() {
         if (director.state === 'playing' || director.state === 'paused') placeTour(); else render();
       }
       // --- Guided tour -----------------------------------------------------
-      const director = createTourDirector({ scenes: TOUR_SCENES, manual: reduced.matches, onChange: onTourChange });
+      const director = createTourDirector({ scenes: TOUR_SCENES, travelTime, manual: reduced.matches, onChange: onTourChange });
       let tourScene = -1;
+      function travelTime(scene) { return tourTravelTime((sceneScroll(scene) - viewScroll()) / height); }
       function sceneScroll({ target }) {
         const element = targets.get(target);
-        const layout = sectionLayout.find((section) => section.element === element);
+        const layout = sectionLayout.find((section) => section.element.contains(element));
         // The cover is a header, not one of the focused sections: a half-open
         // entrance keeps it large and already shows the depth of the room.
         if (!layout) return reduced.matches ? 0 : intro * .5;
-        const content = element.querySelector('.container');
+        const content = element.querySelector('.container') || element;
         const { paddingTop, paddingBottom } = getComputedStyle(content);
         const top = offsetFromPage(content) + parseFloat(paddingTop);
         const contentHeight = content.offsetHeight - parseFloat(paddingTop) - parseFloat(paddingBottom);
@@ -289,7 +290,11 @@ export function initRoomExperience() {
         else if (tourNext.hidden && document.activeElement === tourNext) tourPlay.focus({ preventScroll: true });
         else if (tourExit.hidden && document.activeElement === tourExit) tourPlay.focus({ preventScroll: true });
       }
-      function startTour() { tourScene = -1; director.start(); }
+      function startTour() {
+        // Replaying starts over from the cover instead of rewinding the page.
+        if (director.state === 'finished') onReset();
+        tourScene = -1; director.start();
+      }
       const onTourPlay = () => {
         if (director.state === 'ready' || director.state === 'finished') startTour();
         else if (director.state === 'playing') director.pause();

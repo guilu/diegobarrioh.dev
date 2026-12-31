@@ -98,7 +98,7 @@ export interface Tour {
   next: string;
   replay: string;
   exit: string;
-  captions: { intro: string; experience: string; contact: string };
+  captions: Record<"intro" | "experience" | "projects" | "skills" | "lab" | "skynet" | "contact", string>;
 }
 
 export interface Home {

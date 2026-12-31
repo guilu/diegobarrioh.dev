@@ -138,7 +138,7 @@ const cvPdf = cvPdfPath(locale);
 
         <div class="proj-list proj-grid">
           {t.lab.builds.map((b) => (
-            <article class="proj reveal">
+            <article class="proj reveal" id={`lab-${b.slug}`}>
               <div class="proj-body">
                 <h3>
                   <a href={localizePath(`/projects/${b.slug}/`, locale)}>{b.name}</a>

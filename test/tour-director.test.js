@@ -1,6 +1,7 @@
 import { strict as assert } from "node:assert";
 import { test } from "node:test";
 import { createTourDirector } from "../src/scripts/tour-director.js";
+import { tourTravelTime, TOUR_SCENES } from "../src/scripts/tour-scenes.js";
 import { framedViewTop } from "../src/scripts/room-section-focus.js";
 
 const scenes = [
@@ -64,6 +65,26 @@ test("turning on reduced motion halfway stops the movement on the current scene"
   const tour = createTourDirector({ scenes });
   tour.start(); tour.tick(10); tour.setManual(true);
   assert.deepEqual([tour.state, tour.progress], ["paused", 1]);
+});
+
+test("next goes to the very next scene, also on a second run", () => {
+  const tour = createTourDirector({ scenes: TOUR_SCENES, travelTime: () => 100 });
+  for (let run = 0; run < 2; run++) {
+    tour.start();
+    for (let i = 1; i < TOUR_SCENES.length; i++) {
+      tour.next(); tour.tick(100); tour.tick(TOUR_SCENES[i].hold - 1);
+      assert.deepEqual([tour.index, tour.progress, tour.state], [i, 1, "playing"]);
+    }
+    tour.next();
+    assert.equal(tour.state, "finished");
+  }
+});
+
+test("longer trips take longer, so the camera keeps a readable pace", () => {
+  assert.equal(tourTravelTime(0), 1800);
+  assert.equal(tourTravelTime(-2), tourTravelTime(2));
+  assert.ok(tourTravelTime(3) > tourTravelTime(1));
+  for (const distance of [.5, 1, 2, 3]) assert.ok(distance / tourTravelTime(distance) <= 1 / 1900);
 });
 
 test("a scene is centred when it fits above the controls and starts at its top when not", () => {

@@ -79,7 +79,7 @@ const en: Content = {
       portraitAlt: "Portrait of Diego Barrio H.",
     },
     tour: {
-      invite: "Take the 30-second tour",
+      invite: "Take the one-minute tour",
       label: "Guided tour",
       start: "Guided tour",
       pause: "Pause",
@@ -90,6 +90,10 @@ const en: Content = {
       captions: {
         intro: "Hi, I'm Diego. I have spent 15+ years building banking and payment systems in Java, and now with AI too.",
         experience: "Online banking, core banking and payments for mobility: always in systems that cannot fail.",
+        projects: "Here are three examples: billing and payment APIs, core banking modernization and enterprise platforms.",
+        skills: "My foundation is Java and Spring, with microservice architecture and cloud deployment.",
+        lab: "In my lab I bring that engineering to AI, with products of my own such as Akademia, TokenMeter and Forma.",
+        skynet: "Skynet coordinates coding agents: they write the code and a person approves it.",
         contact: "Looking for a senior backend engineer, or to bring AI into the systems you already run? Let’s talk.",
       },
     },
