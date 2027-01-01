@@ -55,7 +55,7 @@ const cvPdf = cvPdfPath(locale);
       </div>
     </header>
 
-    <section class="facts" aria-label={t.companiesLabel}>
+    <section class="facts" id="facts" aria-label={t.companiesLabel}>
       <div class="container">
         <div class="hero-metrics">
           {t.metrics.map((m) => (
@@ -198,7 +198,13 @@ const cvPdf = cvPdfPath(locale);
     </section>
   </main>
   <!-- Appears after `data-idle` ms without interaction. -->
-  <button class="btn primary tour-invite" type="button" data-tour-invite data-idle="6000" hidden>{t.tour.invite}</button>
+  <div class="tour-offer" data-tour-offer data-idle="6000" hidden>
+    <button class="btn tour-invite" type="button" data-tour-invite>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" /></svg>
+      {t.tour.invite}
+    </button>
+    <button class="tour-dismiss" type="button">{t.tour.dismiss}</button>
+  </div>
   <section class="room-experience" data-room hidden role="dialog" aria-label={locale === "es" ? "Experiencia 3D" : "3D experience"}>
     <div class="room-sticky">
       <div class="room-canvas" data-room-canvas aria-hidden="true"></div>
@@ -211,10 +217,14 @@ const cvPdf = cvPdfPath(locale);
         <p class="tour-step" data-tour-step hidden></p>
         <p class="tour-caption" data-tour-caption aria-live="polite" hidden></p>
         <div class="tour-actions">
-          <button class="btn primary" type="button" data-tour-play>{t.tour.start}</button>
-          <button class="btn tour-previous" type="button" data-tour-previous aria-label={t.tour.previous} title={t.tour.previous} hidden>←</button>
-          <button class="btn" type="button" data-tour-next hidden>{t.tour.next}</button>
-          <button class="btn ghost" type="button" data-tour-exit hidden>{t.tour.exit}</button>
+          <button class="btn primary" type="button" data-tour-play>
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-play"><path d="M8 5v14l11-7z" /></svg>
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="icon-pause"><path d="M7 5h4v14H7zM13 5h4v14h-4z" /></svg>
+            <span data-tour-play-label>{t.tour.start}</span>
+          </button>
+          <button class="btn tour-previous" type="button" data-tour-previous aria-label={t.tour.previous} title={t.tour.previous} hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 5v14L7 12zM5 5h2v14H5z" /></svg></button>
+          <button class="btn" type="button" data-tour-next hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5v14l10-7zM17 5h2v14h-2z" /></svg><span>{t.tour.next}</span></button>
+          <button class="btn ghost" type="button" data-tour-exit hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.4 5 12 10.6 17.6 5 19 6.4 13.4 12l5.6 5.6-1.4 1.4-5.6-5.6L6.4 19 5 17.6l5.6-5.6L5 6.4z" /></svg><span>{t.tour.exit}</span></button>
         </div>
       </div>
       <div class="room-view-controls" aria-label={locale === "es" ? "Controles de vista 3D" : "3D view controls"}>

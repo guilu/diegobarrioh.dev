@@ -4,7 +4,8 @@ import { createTourDirector } from "./tour-director.js";
 import { TOUR_SCENES, tourTravelTime } from "./tour-scenes.js";
 
 // Height kept free at the bottom of the viewport for the guided tour bar.
-const TOUR_BAR_SPACE = 220;
+// It is compact on narrow screens, at the same width as in the stylesheet.
+const tourBarSpace = (width) => (width <= 900 ? 150 : 220);
 // How visible the rest of the page stays while the tour shows one part of it.
 const TOUR_DIMMED = .3;
 
@@ -29,10 +30,11 @@ export function initRoomExperience() {
   const tourPlay = document.querySelector('[data-tour-play]');
   const tourChapters = document.querySelector('[data-tour-chapters]');
   const tourPrevious = document.querySelector('[data-tour-previous]');
+  const tourPlayLabel = document.querySelector('[data-tour-play-label]');
   const tourNext = document.querySelector('[data-tour-next]');
   const tourExit = document.querySelector('[data-tour-exit]');
   const tourInvite = document.querySelector('[data-tour-invite]');
-  if (!tourBar || !tourCaption || !tourStep || !tourPlay || !tourNext || !tourPrevious || !tourChapters || !tourExit) return;
+  if (!tourBar || !tourCaption || !tourStep || !tourPlay || !tourPlayLabel || !tourNext || !tourPrevious || !tourChapters || !tourExit) return;
   const tourText = JSON.parse(tourBar.dataset.tourText);
   const es = document.documentElement.lang.startsWith('es');
   let cleanup = () => {}, generation = 0, previousOverflow = '', inerted = [];
@@ -42,8 +44,11 @@ export function initRoomExperience() {
     inerted = Array.from(document.body.children)
       .filter((el) => el !== room && !el.inert && !el.matches('[data-consent-banner], script'));
     inerted.forEach((el) => { el.inert = true; });
+    document.documentElement.classList.add('room-open');
   }
-  function unlockBackground() { inerted.forEach((el) => { el.inert = false; }); inerted = []; }
+  function unlockBackground() {
+    document.documentElement.classList.remove('room-open');
+    inerted.forEach((el) => { el.inert = false; }); inerted = []; }
   function exit() {
     generation++; cleanup(); cleanup = () => {};
     stage.replaceChildren(); container.replaceChildren(); room.hidden = true; tourBar.hidden = true; unlockBackground();
@@ -110,6 +115,7 @@ export function initRoomExperience() {
       let tourScroll = null, tourFrom = null, tourFrame = 0, tourTime = 0;
       const viewScroll = () => tourScroll ?? room.scrollTop;
       const sections = Array.from(mainCopy.querySelectorAll(':scope > section'));
+      const cover = mainCopy.querySelector(':scope > header');
       let sectionLayout = [];
       // offsetTop is unaffected by 3D transforms, so remeasuring does not make
       // the focus animation feed back into the scroll positions.
@@ -146,6 +152,13 @@ export function initRoomExperience() {
       }
       function dimSections(weights) {
         sectionLayout.forEach(({ element }, index) => setFade(element, 1 - (1 - TOUR_DIMMED) * tourDim * (1 - weights[index])));
+        // The cover is not one of the focused sections and, pushed back, would
+        // overlap the first of them.
+        if (cover) {
+          const fade = 1 - tourDim * Math.min(1, weights.reduce((sum, weight) => sum + weight, 0));
+          setFade(cover, fade);
+          cover.style.visibility = fade < .01 ? 'hidden' : '';
+        }
         if (!spotTarget) return;
         const others = [...spotTarget.parentElement.children, ...spotTarget.closest('.container').children];
         others.filter((element) => !element.contains(spotTarget))
@@ -259,7 +272,7 @@ export function initRoomExperience() {
         const contentHeight = content.offsetHeight - parseFloat(paddingTop) - parseFloat(paddingBottom);
         const cameraZ = distance * 1.4 * Math.cos(.13);
         const scale = reduced.matches ? 1 : distance / (cameraZ - focusForward(layout.contentWidth, cameraZ));
-        const viewTop = framedViewTop({ top, height: contentHeight }, scale, height, { safeTop: height * .06, safeBottom: TOUR_BAR_SPACE });
+        const viewTop = framedViewTop({ top, height: contentHeight }, scale, height, { safeTop: height * .06, safeBottom: tourBarSpace(width) });
         return intro + Math.max(0, viewTop);
       }
       function placeTour() {
@@ -325,7 +338,7 @@ export function initRoomExperience() {
         Array.from(tourChapters.children).forEach((mark, i) => mark.classList.toggle('is-done', i <= index));
         tourPrevious.hidden = !shown;
         tourPrevious.setAttribute('aria-disabled', String(index === 0));
-        tourPlay.textContent = label; tourPlay.hidden = manual && active;
+        tourPlayLabel.textContent = label; tourPlay.classList.toggle('is-playing', state === 'playing'); tourPlay.hidden = manual && active;
         tourNext.hidden = !active;
         // Do not drop the keyboard when the focused button goes away.
         if (tourPlay.hidden && document.activeElement === tourPlay) tourNext.focus({ preventScroll: true });

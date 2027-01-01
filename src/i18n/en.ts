@@ -80,6 +80,7 @@ const en: Content = {
     },
     tour: {
       invite: "Take the one-minute tour",
+      dismiss: "Not now",
       label: "Guided tour",
       start: "Guided tour",
       pause: "Pause",
@@ -91,6 +92,7 @@ const en: Content = {
       exit: "Exit",
       chapters: {
         intro: "Introduction",
+        facts: "In numbers",
         experience: "Experience",
         career: "Background",
         projects: "Projects",
@@ -101,6 +103,7 @@ const en: Content = {
       },
       captions: {
         intro: "Hi, I'm Diego. I have spent 15+ years building banking and payment systems in Java, and now with AI too.",
+        facts: "15+ years, four critical industries and three AI products built end to end.",
         experience: "Online banking, core banking and payments for mobility: always in systems that cannot fail.",
         career: "And before that, enterprise platforms, online banking and ATM services.",
         projects: "Here are three examples: billing and payment APIs, core banking modernization and enterprise platforms.",

@@ -80,6 +80,7 @@ const es: Content = {
     },
     tour: {
       invite: "Te lo cuento en un minuto",
+      dismiss: "Ahora no",
       label: "Visita guiada",
       start: "Visita guiada",
       pause: "Pausar",
@@ -91,6 +92,7 @@ const es: Content = {
       exit: "Salir",
       chapters: {
         intro: "Presentación",
+        facts: "En cifras",
         experience: "Experiencia",
         career: "Trayectoria",
         projects: "Proyectos",
@@ -101,6 +103,7 @@ const es: Content = {
       },
       captions: {
         intro: "Hola, soy Diego. Llevo más de 15 años construyendo sistemas de banca y pagos con Java, y ahora también con IA.",
+        facts: "Más de 15 años, cuatro sectores críticos y tres productos de IA de punta a punta.",
         experience: "Banca online, core bancario y pagos para movilidad: siempre en sistemas que no pueden fallar.",
         career: "Y antes, plataformas enterprise, banca online y servicios de cajeros.",
         projects: "Aquí tienes tres ejemplos: APIs de facturación y pagos, modernización de core bancario y plataformas enterprise.",

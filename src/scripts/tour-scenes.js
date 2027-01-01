@@ -4,14 +4,15 @@
 // `spotlight` also dims the rest of its section, for a card among others.
 // `hold` is how long the tour stays there, in milliseconds.
 export const TOUR_SCENES = [
-  { id: "intro", target: "home", hold: 5000 },
-  { id: "experience", target: "experience", hold: 5000 },
-  { id: "career", target: "experience-earlier", hold: 5000 },
-  { id: "projects", target: "projects", hold: 5000 },
-  { id: "skills", target: "skills", hold: 4500 },
-  { id: "lab", target: "lab", hold: 5000 },
-  { id: "skynet", target: "lab-skynet", spotlight: true, hold: 5500 },
-  { id: "contact", target: "contact", hold: 5000 },
+  { id: "intro", target: "home", hold: 4500 },
+  { id: "facts", target: "facts", hold: 4000 },
+  { id: "experience", target: "experience", hold: 4500 },
+  { id: "career", target: "experience-earlier", hold: 4500 },
+  { id: "projects", target: "projects", hold: 4500 },
+  { id: "skills", target: "skills", hold: 4000 },
+  { id: "lab", target: "lab", hold: 4500 },
+  { id: "skynet", target: "lab-skynet", spotlight: true, hold: 5000 },
+  { id: "contact", target: "contact", hold: 4500 },
 ];
 
 // Time to cover a distance given in viewport heights: longer trips take longer,

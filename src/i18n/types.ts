@@ -88,11 +88,12 @@ export interface Contact {
   socials: { ico: string; label: string; handle: string; href: string }[];
 }
 
-type TourSceneId = "intro" | "experience" | "career" | "projects" | "skills" | "lab" | "skynet" | "contact";
+type TourSceneId = "intro" | "facts" | "experience" | "career" | "projects" | "skills" | "lab" | "skynet" | "contact";
 
 /** Guided 3D tour. Captions are keyed by scene id, see scripts/tour-scenes.js. */
 export interface Tour {
   invite: string;
+  dismiss: string;
   label: string;
   start: string;
   pause: string;
