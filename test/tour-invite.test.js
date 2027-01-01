@@ -42,6 +42,15 @@ test("moving the mouse or answering the cookie banner only restarts the wait", (
   pass(100); assert.equal(button.hidden, false);
 });
 
+test("nudging the page while tapping the offer does not take it away", (t) => {
+  const { button, send, pass } = setup(t);
+  pass(1000);
+  send("pointerdown", "[data-tour-invite]"); send("scroll"); send("pointerup");
+  assert.equal(button.hidden, false);
+  pass(500); send("scroll");
+  assert.equal(button.hidden, true);
+});
+
 test("the keyboard can reach the offer, and scrolling away dismisses it", (t) => {
   const { button, send, pass } = setup(t);
   pass(1000); send("keydown"); assert.equal(button.hidden, false);

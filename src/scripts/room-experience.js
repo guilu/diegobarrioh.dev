@@ -252,8 +252,10 @@ export function initRoomExperience() {
       function tourLoop(now) {
         // A hidden tab delivers no frames: cap the gap so the tour goes on from
         // where it was instead of jumping ahead.
+        const frame = tourFrame;
         director.tick(Math.min(100, now - tourTime)); tourTime = now;
-        if (director.state !== 'playing') return;
+        // Reaching the next scene has already scheduled its own loop.
+        if (tourFrame !== frame || director.state !== 'playing') return;
         placeTour();
         tourFrame = requestAnimationFrame(tourLoop);
       }

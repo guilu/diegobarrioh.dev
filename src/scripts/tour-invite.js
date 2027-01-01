@@ -6,15 +6,17 @@ export function initTourInvite({ window, document }) {
   if (!button) return;
   const idle = Number(button.dataset.idle) || 6000;
   const options = { passive: true, capture: true };
-  let timer;
+  let timer, pressed = false;
 
   const stop = () => {
     window.clearTimeout(timer);
     button.hidden = true;
-    window.removeEventListener("scroll", stop, options);
+    window.removeEventListener("scroll", onScroll, options);
     window.removeEventListener("pointerdown", onPress, options);
     window.removeEventListener("keydown", onKey, options);
     window.removeEventListener("pointermove", wait, options);
+    window.removeEventListener("pointerup", onRelease, options);
+    window.removeEventListener("pointercancel", onRelease, options);
   };
   const wait = () => {
     if (!button.hidden) return;
@@ -24,9 +26,14 @@ export function initTourInvite({ window, document }) {
   // Answering the cookie banner is not browsing: keep waiting after it.
   const inBanner = (event) => Boolean(event.target?.closest?.("[data-consent-banner]"));
   const onPress = (event) => {
+    pressed = Boolean(event.target?.closest?.("[data-tour-invite]"));
     if (inBanner(event)) wait();
-    else if (!event.target?.closest?.("[data-tour-invite]")) stop();
+    else if (!pressed) stop();
   };
+  // A finger often nudges the page while tapping. Hiding the button at that
+  // moment would hand the tap to whatever link is underneath.
+  const onScroll = () => { if (!pressed) stop(); };
+  const onRelease = () => window.setTimeout(() => { pressed = false; }, 500);
   // Once the offer is on screen the keyboard is a way to reach it.
   const onKey = (event) => {
     if (!button.hidden) return;
@@ -34,10 +41,12 @@ export function initTourInvite({ window, document }) {
     else stop();
   };
 
-  window.addEventListener("scroll", stop, options);
+  window.addEventListener("scroll", onScroll, options);
   window.addEventListener("pointerdown", onPress, options);
   window.addEventListener("keydown", onKey, options);
   window.addEventListener("pointermove", wait, options);
+  window.addEventListener("pointerup", onRelease, options);
+  window.addEventListener("pointercancel", onRelease, options);
   button.addEventListener("click", stop);
   wait();
 }

@@ -1863,4 +1863,6 @@ body:has([data-consent-banner]:not([hidden])) .tour-invite { bottom: 180px; }
   .tour-caption { font-size: 16px; }
   body:has([data-consent-banner]:not([hidden])) .tour-invite { display: none; }
 }
+/* On a phone the bottom edge falls on the cover buttons: sit on the portrait. */
+@media (max-width: 720px) { .tour-invite { position: absolute; top: 262px; bottom: auto; } }
 @media print { .tour-invite { display: none; } }
