@@ -1842,3 +1842,27 @@ main.container .section > h2 {
   .room-page:has(.nav.is-open) main { visibility: hidden; }
   .room-page.is-spatial .nav.is-open .nav-panel { background: var(--bg); color: var(--ink); --nav-ink: var(--ink); --nav-mute: var(--mute); }
 }
+
+/* Guided tour: the offer on the cover and the bar inside the 3D view. */
+.tour-invite { position: fixed; z-index: 90; right: 1.5rem; bottom: max(1.5rem, env(safe-area-inset-bottom)); white-space: nowrap; box-shadow: 0 12px 32px rgba(33, 29, 26, .18); }
+.tour-invite[hidden] { display: none; }
+.tour-bar { position: absolute; z-index: 5; left: 1.5rem; bottom: max(1.5rem, env(safe-area-inset-bottom)); }
+.tour-bar[hidden], .tour-bar [hidden] { display: none; }
+.tour-bar .btn { padding: 10px 16px; font-size: 15px; }
+.tour-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.is-touring .tour-bar { left: auto; right: 190px; width: 430px; padding: 16px 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--bg); box-shadow: 0 12px 32px rgba(33, 29, 26, .12); }
+.tour-step { margin-bottom: 4px; color: var(--mute); font-size: 14px; font-variant-numeric: tabular-nums; }
+.tour-caption { margin-bottom: 14px; color: var(--ink); font-size: 17px; line-height: 1.45; }
+/* The cookie banner sits on the bottom edge: go above it, or wait for it. */
+body:has([data-consent-banner]:not([hidden])) .tour-invite { bottom: 180px; }
+@media (max-width: 900px) {
+  /* The bar takes the bottom edge; the cube returns as soon as the visitor takes over. */
+  .is-touring .room-view-controls { display: none; }
+  .tour-invite { right: 50%; transform: translateX(50%); }
+  .is-touring .tour-bar { left: .75rem; right: .75rem; bottom: max(.75rem, env(safe-area-inset-bottom)); width: auto; max-width: 560px; margin-inline: auto; }
+  .tour-caption { font-size: 16px; }
+  body:has([data-consent-banner]:not([hidden])) .tour-invite { display: none; }
+}
+/* On a phone the bottom edge falls on the cover buttons: sit on the portrait. */
+@media (max-width: 720px) { .tour-invite { position: absolute; top: 262px; bottom: auto; } }
+@media print { .tour-invite { display: none; } }

@@ -88,8 +88,22 @@ export interface Contact {
   socials: { ico: string; label: string; handle: string; href: string }[];
 }
 
+/** Guided 3D tour. Captions are keyed by scene id, see scripts/tour-scenes.js. */
+export interface Tour {
+  invite: string;
+  label: string;
+  start: string;
+  pause: string;
+  resume: string;
+  next: string;
+  replay: string;
+  exit: string;
+  captions: Record<"intro" | "experience" | "projects" | "skills" | "lab" | "skynet" | "contact", string>;
+}
+
 export interface Home {
   hero: Hero;
+  tour: Tour;
   metrics: Metric[];
   companiesLabel: string;
   companies: string[];
