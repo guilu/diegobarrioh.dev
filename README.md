@@ -143,6 +143,7 @@ Node's built-in runner (`node --test`). The tests cover the parts that break qui
 | `intent-analytics.test.js` | Click classification never captures the URL or the email address |
 | `robots.test.js` | `robots.txt` announces exactly the sitemap Search Console is configured for |
 | `tour-director.test.js` | The guided 3D tour advances, pauses, yields to the visitor and ends; scenes are framed clear of its controls |
+| `tour-cards.test.js` | A tour card lifts off the page, stops in front of the camera and leaves; chapters follow page order |
 | `tour-invite.test.js` | The tour is only offered to someone who has not touched the page |
 
 ---

@@ -79,7 +79,7 @@ const en: Content = {
       portraitAlt: "Portrait of Diego Barrio H.",
     },
     tour: {
-      invite: "Take the one-minute tour",
+      invite: "Take the 90-second tour",
       dismiss: "Not now",
       label: "Guided tour",
       start: "Guided tour",
@@ -94,11 +94,9 @@ const en: Content = {
         intro: "Introduction",
         facts: "In numbers",
         experience: "Experience",
-        career: "Background",
         projects: "Projects",
         skills: "Stack",
         lab: "Lab",
-        skynet: "Skynet",
         contact: "Contact",
       },
       captions: {
@@ -110,6 +108,7 @@ const en: Content = {
         skills: "My foundation is Java and Spring, with microservice architecture and cloud deployment.",
         lab: "In my lab I bring that engineering to AI, with products of my own such as Akademia, TokenMeter and Forma.",
         skynet: "Skynet coordinates coding agents: they write the code and a person approves it.",
+        local: "And to experiment, AI models that I run on my own machine.",
         contact: "Looking for a senior backend engineer, or to bring AI into the systems you already run? Let’s talk.",
       },
     },

@@ -1899,3 +1899,17 @@ body:has([data-consent-banner]:not([hidden])) .tour-offer { bottom: 180px; }
 /* Set on whatever the tour leaves in the background; links keep working. */
 .room-page main > section :is(h2, h3, p, .tl-period, .taglist, .proj-arrow, .lab-cta, .crow, .btn, .contact-mail, .footer-inner),
 .room-page .hero :is(.depth, .hero-photo) { opacity: var(--tour-fade, 1); }
+
+/* A page card in the foreground during the tour: see tour-cards.js. */
+.tour-card { display: flex; flex-direction: column; gap: 14px; padding: 32px; border: 1px solid var(--line); border-radius: 20px; background: var(--bg); color: var(--ink); box-shadow: 0 30px 80px rgba(0, 0, 0, .28); cursor: default; }
+.tour-card > * { flex: none; width: auto; }
+.tour-card h3 { font-size: 38px; line-height: 1.12; letter-spacing: -.03em; }
+.tour-card h3 a { color: inherit; text-decoration: none; }
+.tour-card p { max-width: none; color: var(--ink-2); font-size: 20px; line-height: 1.45; }
+.tour-card .taglist { font-size: 16px; }
+@media (max-width: 720px) {
+  .tour-card { padding: 24px; gap: 12px; }
+  .tour-card h3 { font-size: 28px; }
+  .tour-card p { font-size: 18px; }
+}
+.room-stage.is-arriving { animation: tour-offer-in .7s ease-out; }

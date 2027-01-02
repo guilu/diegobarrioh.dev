@@ -1,22 +1,37 @@
 // The guided tour as data, in page order so the camera never goes back.
-// `target` is the id of a real element of the home page: a section, or a card
-// inside a long one. The text lives in i18n under the same scene id.
-// `spotlight` also dims the rest of its section, for a card among others.
-// `hold` is how long the tour stays there, in milliseconds.
+//
+// `target` is the id of a real element of the home page. With `card`, a short
+// version of that element leaves the page and comes to the foreground: title,
+// one sentence and technologies. Without it, the camera frames the element.
+// `chapter` groups scenes in the progress marks, and `caption` is the text
+// below; both are keys of `home.tour` in i18n. `hold` is how long the tour
+// stays there, in milliseconds: it has to be enough to read the card.
 export const TOUR_SCENES = [
-  { id: "intro", target: "home", hold: 4500 },
-  { id: "facts", target: "facts", hold: 4000 },
-  { id: "experience", target: "experience", hold: 4500 },
-  { id: "career", target: "experience-earlier", hold: 4500 },
-  { id: "projects", target: "projects", hold: 4500 },
-  { id: "skills", target: "skills", hold: 4000 },
-  { id: "lab", target: "lab", hold: 4500 },
-  { id: "skynet", target: "lab-skynet", spotlight: true, hold: 5000 },
-  { id: "contact", target: "contact", hold: 4500 },
+  { target: "home", chapter: "intro", caption: "intro", travel: 3600, hold: 3200 },
+  { target: "facts", chapter: "facts", caption: "facts", travel: 3200, hold: 3800 },
+  { target: "experience-1", card: true, chapter: "experience", caption: "experience", hold: 4200 },
+  { target: "experience-2", card: true, chapter: "experience", caption: "experience", hold: 3600 },
+  { target: "experience-3", card: true, chapter: "experience", caption: "career", hold: 3600 },
+  { target: "experience-4", card: true, chapter: "experience", caption: "career", hold: 3600 },
+  { target: "project-1", card: true, chapter: "projects", caption: "projects", hold: 4000 },
+  { target: "project-2", card: true, chapter: "projects", caption: "projects", hold: 3600 },
+  { target: "project-3", card: true, chapter: "projects", caption: "projects", hold: 3600 },
+  { target: "skills", chapter: "skills", caption: "skills", hold: 3600 },
+  { target: "skills-ai", card: true, chapter: "skills", caption: "skills", hold: 3200 },
+  { target: "lab-akademia", card: true, chapter: "lab", caption: "lab", hold: 3600 },
+  { target: "lab-tokenmeter", card: true, chapter: "lab", caption: "lab", hold: 3000 },
+  { target: "lab-forma", card: true, chapter: "lab", caption: "lab", hold: 3000 },
+  { target: "lab-skynet", card: true, chapter: "lab", caption: "skynet", hold: 4200 },
+  { target: "lab-local-ai-lab", card: true, chapter: "lab", caption: "local", hold: 3200 },
+  { target: "contact", chapter: "contact", caption: "contact", hold: 4500 },
 ];
 
+export const TOUR_CHAPTERS = [...new Set(TOUR_SCENES.map(({ chapter }) => chapter))];
+
 // Time to cover a distance given in viewport heights: longer trips take longer,
-// so skipping ahead never turns into a rush down the page.
-export function tourTravelTime(viewports) {
-  return Math.min(7000, Math.max(1800, 1500 + 1400 * Math.abs(viewports)));
+// so skipping ahead never turns into a rush down the page. Between cards the
+// page is only the background, so the trip can be shorter.
+export function tourTravelTime(viewports, card = false) {
+  const distance = Math.abs(viewports);
+  return card ? Math.min(3000, 1300 + 350 * distance) : Math.min(7000, Math.max(1800, 1500 + 1400 * distance));
 }

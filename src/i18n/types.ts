@@ -88,9 +88,9 @@ export interface Contact {
   socials: { ico: string; label: string; handle: string; href: string }[];
 }
 
-type TourSceneId = "intro" | "facts" | "experience" | "career" | "projects" | "skills" | "lab" | "skynet" | "contact";
+type TourChapter = "intro" | "facts" | "experience" | "projects" | "skills" | "lab" | "contact";
 
-/** Guided 3D tour. Captions are keyed by scene id, see scripts/tour-scenes.js. */
+/** Guided 3D tour. Captions are keyed as in scripts/tour-scenes.js. */
 export interface Tour {
   invite: string;
   dismiss: string;
@@ -104,8 +104,8 @@ export interface Tour {
   next: string;
   replay: string;
   exit: string;
-  captions: Record<TourSceneId, string>;
-  chapters: Record<TourSceneId, string>;
+  captions: Record<TourChapter | "career" | "skynet" | "local", string>;
+  chapters: Record<TourChapter, string>;
 }
 
 export interface Home {

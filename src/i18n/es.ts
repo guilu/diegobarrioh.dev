@@ -79,7 +79,7 @@ const es: Content = {
       portraitAlt: "Retrato de Diego Barrio H.",
     },
     tour: {
-      invite: "Te lo cuento en un minuto",
+      invite: "Te lo cuento en 90 segundos",
       dismiss: "Ahora no",
       label: "Visita guiada",
       start: "Visita guiada",
@@ -94,11 +94,9 @@ const es: Content = {
         intro: "Presentación",
         facts: "En cifras",
         experience: "Experiencia",
-        career: "Trayectoria",
         projects: "Proyectos",
         skills: "Stack",
         lab: "Lab",
-        skynet: "Skynet",
         contact: "Contacto",
       },
       captions: {
@@ -110,6 +108,7 @@ const es: Content = {
         skills: "Mi base es Java y Spring, con arquitectura de microservicios y despliegue en la nube.",
         lab: "En mi laboratorio llevo esa ingeniería a la IA, con productos propios como Akademia, TokenMeter y Forma.",
         skynet: "Skynet coordina agentes de programación: ellos escriben el código y una persona aprueba.",
+        local: "Y para experimentar, modelos de IA que ejecuto en mi propio equipo.",
         contact: "¿Buscas un backend senior, o llevar la IA a los sistemas que ya tienes? Hablemos.",
       },
     },

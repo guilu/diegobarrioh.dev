@@ -2,7 +2,7 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Nav from "../../components/Nav.astro";
 import { cvPdfPath, getContent, localeStaticPaths, localizePath, type Locale } from "../../i18n";
-import { TOUR_SCENES } from "../../scripts/tour-scenes.js";
+import { TOUR_CHAPTERS } from "../../scripts/tour-scenes.js";
 import { CALENDLY_URL, EMAIL, GITHUB_URL, LAB_URL, LINKEDIN_URL } from "../../i18n/shared";
 
 export const getStaticPaths = localeStaticPaths;
@@ -79,7 +79,7 @@ const cvPdf = cvPdfPath(locale);
         </div>
         <div class="timeline">
           {t.experience.map((item, i) => (
-            <div id={i === 2 ? "experience-earlier" : undefined} class:list={["tl-item", "reveal", { "is-current": item.current }]}>
+            <div id={`experience-${i + 1}`} class:list={["tl-item", "reveal", { "is-current": item.current }]}>
               <div class="tl-period">
                 {item.period}
                 {item.current && <span class="tl-current">{t.currentBadge}</span>}
@@ -102,7 +102,7 @@ const cvPdf = cvPdfPath(locale);
         </div>
         <div class="proj-list">
           {t.highlights.map((h, i) => (
-            <article class="proj reveal">
+            <article class="proj reveal" id={`project-${i + 1}`}>
               <div class="proj-body">
                 <h3>{h.title}</h3>
                 <p>{h.text}</p>
@@ -120,8 +120,8 @@ const cvPdf = cvPdfPath(locale);
           <h2>{t.skillsHead.title}</h2>
         </div>
         <div class="stack-grid">
-          {t.skills.map((group) => (
-            <div class="stack-group reveal">
+          {t.skills.map((group, i) => (
+            <div class="stack-group reveal" id={i === t.skills.length - 1 ? "skills-ai" : undefined}>
               <h3>{group.title}</h3>
               <div class="taglist">{group.items.map((item) => <span class="pill">{item}</span>)}</div>
             </div>
@@ -212,7 +212,7 @@ const cvPdf = cvPdfPath(locale);
       <p class="room-status" data-room-status aria-live="polite"></p>
       <div class="tour-bar" data-tour-bar data-tour-text={JSON.stringify(t.tour)} role="group" aria-label={t.tour.label} hidden>
         <div class="tour-chapters" data-tour-chapters aria-hidden="true" hidden>
-          {TOUR_SCENES.map(() => <span></span>)}
+          {TOUR_CHAPTERS.map(() => <span></span>)}
         </div>
         <p class="tour-step" data-tour-step hidden></p>
         <p class="tour-caption" data-tour-caption aria-live="polite" hidden></p>
