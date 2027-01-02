@@ -38,6 +38,11 @@ export function createTourDirector({ scenes, travelTime = (scene) => scene.trave
     get progress() {
       return travel > 0 ? Math.min(1, elapsed / travel) : 1;
     },
+    /** How much of the stop on the scene has gone by, 0..1. */
+    get rest() {
+      const { hold } = scenes[index];
+      return manual || !hold ? 0 : Math.max(0, Math.min(1, (elapsed - travel) / hold));
+    },
     start() { if (scenes.length) enter(0); },
     pause() { if (state === "playing") change("paused"); },
     resume() {

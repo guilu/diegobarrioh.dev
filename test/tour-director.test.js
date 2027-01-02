@@ -108,3 +108,12 @@ test("a scene is centred when it fits above the controls and starts at its top w
   const tall = framedViewTop({ top: 1000, height: 3000 }, 1.2, 800, safe);
   assert.equal(Math.round(onScreen(1000, tall, 1.2)), 50);
 });
+
+test("the rest at a scene is measured from the arrival", () => {
+  const tour = createTourDirector({ scenes: [{ id: "a", travel: 100, hold: 50 }, { id: "b", travel: 100, hold: 50 }] });
+  tour.start();
+  tour.tick(80);
+  assert.equal(tour.rest, 0);
+  tour.tick(45);
+  assert.equal(tour.rest, .5);
+});

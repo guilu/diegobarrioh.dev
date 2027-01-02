@@ -1,7 +1,7 @@
 import { hasRoomDragStarted } from "./room-pointer.js";
 import { framedViewTop, maxFocusedViewTop, sectionFocusWeights, sectionOverlapOpacities } from "./room-section-focus.js";
 import { createTourDirector } from "./tour-director.js";
-import { buildTourCard, tourCardPose } from "./tour-cards.js";
+import { brake, buildTourCard, corridorPose, tourCardPose } from "./tour-cards.js";
 import { TOUR_CHAPTERS, TOUR_SCENES, tourTravelTime } from "./tour-scenes.js";
 
 // Height kept free at the bottom of the viewport for the guided tour bar.
@@ -116,7 +116,9 @@ export function initRoomExperience() {
       // how much a floating card has taken over from it, and `tourPush` how far
       // the camera has gone through the cover.
       let tourDim = 0, tourFloat = 0, tourPush = 0, tourZooming = false, closeUp = 0;
-      const cards = new Map();
+      // `tourDrift` is the slow approach while the tour rests on a scene.
+      let tourDrift = 0, corridorTop = 0, corridorShift = 0;
+      const cards = new Map(), corridor = [], arrivals = new Map();
       let tourScroll = null, tourFrom = null, tourFrame = 0, tourTime = 0;
       const viewScroll = () => tourScroll ?? room.scrollTop;
       const sections = Array.from(mainCopy.querySelectorAll(':scope > section'));
@@ -156,7 +158,9 @@ export function initRoomExperience() {
         else element.style.setProperty('--tour-fade', value.toFixed(2));
       }
       function dimSections(weights) {
-        sectionLayout.forEach(({ element }, index) => setFade(element, 1 - (1 - TOUR_DIMMED) * tourDim * (1 - weights[index] * (1 - tourFloat))));
+        // The dates down the corridor need a quieter page behind them.
+        const dimmed = TOUR_DIMMED * (1 - .5 * Math.max(0, ...corridor.map(({ seen }) => seen)));
+        sectionLayout.forEach(({ element }, index) => setFade(element, 1 - (1 - dimmed) * tourDim * (1 - weights[index] * (1 - tourFloat))));
         // The cover comes towards the camera and fades as it goes past.
         if (cover) {
           const fade = Math.max(0, 1 - tourPush * 1.5);
@@ -173,7 +177,8 @@ export function initRoomExperience() {
       // Places the floating cards in front of the camera, whatever it is doing.
       function placeCards() {
         cards.forEach((card) => {
-          const { object, source, inward, outward } = card;
+          const { object, source } = card;
+          const inward = card.side ? card.seen : card.inward, outward = card.side ? Math.max(0, -card.ahead) : card.outward;
           const shown = inward > .001 && outward < .999;
           object.visible = shown;
           // The original leaves an empty place while its card is out.
@@ -188,15 +193,49 @@ export function initRoomExperience() {
           };
           // Nearer than the page even when this is not pushed back, and scaled
           // down to match, so the text is seen at its natural size.
-          const near = .8;
-          const point = new THREE.Vector3(0, tourBarSpace(width) / 2 * near * (width <= 900 || height <= 700 ? 1 : .5), -distance * near)
+          const near = .8 * (1 - .05 * tourDrift), centre = frontCentre();
+          const point = new THREE.Vector3(0, (centre - (card.side ? corridorShift : 0)) * near, -distance * near)
             .applyQuaternion(camera.quaternion).add(camera.position);
-          const pose = tourCardPose(card, home, { x: point.x, y: point.y, z: point.z, scale: near, width }, camera.position.z);
+          const pose = tourCardPose(card.side ? { inward: 1, outward } : card, home, { x: point.x, y: point.y, z: point.z, scale: near, width }, camera.position.z);
+          if (card.side) {
+            pose.opacity *= inward;
+            let ink = 1;
+            if (card.ahead > 0) {
+              const narrow = width <= 900;
+              const place = corridorPose(card.ahead, card.side, card.cardHeight, { top: centre - corridorShift + corridorTop, peek: narrow ? 50 : 54, sway: narrow ? width * .05 : Math.min(200, width * .14) });
+              // Farther away by as much as it has to look smaller.
+              const away = near / place.scale;
+              point.set(place.x * away, place.y * away, -distance * away).applyQuaternion(camera.quaternion).add(camera.position);
+              Object.assign(pose, { x: point.x, y: point.y, z: point.z, scale: near, opacity: place.opacity * inward });
+              ink = place.ink;
+            }
+            object.element.style.setProperty('--card-ink', ink.toFixed(2));
+            // The nearest on top, also where the browser does not sort by depth.
+            object.element.style.zIndex = String(Math.round(50 - card.ahead * 10));
+          }
           object.position.set(pose.x, pose.y, pose.z);
           object.quaternion.copy(camera.quaternion);
           object.scale.setScalar(pose.scale);
           object.element.style.opacity = pose.opacity.toFixed(3);
         });
+      }
+      // Height of the centre of the free space above the bar, from that of the screen.
+      function frontCentre() { return tourBarSpace(width) / 2 * (width <= 900 || height <= 700 ? 1 : .5); }
+      // The figures come from the back and the technologies rise, one by one.
+      function placeArrivals() {
+        arrivals.forEach((items, target) => items.forEach((item) => {
+          const { element, place, seen } = item, left = 1 - place;
+          if (place === 1 && seen === 1) {
+            if (item.moved) { element.style.transform = ''; element.style.removeProperty('--tour-fade'); item.moved = false; }
+            return;
+          }
+          item.moved = true;
+          element.style.transform = target === 'facts'
+            ? `translateZ(${(-distance * left).toFixed(1)}px)`
+            : `translate3d(0, ${(110 * left).toFixed(1)}px, ${(-240 * left).toFixed(1)}px) rotateX(${(-50 * left).toFixed(2)}deg)`;
+          const section = parseFloat(element.closest('section').style.getPropertyValue('--tour-fade')) || 1;
+          element.style.setProperty('--tour-fade', (seen * section).toFixed(2));
+        }));
       }
       function focusSections(viewTop, reveal, viewYaw) {
         const weights = sectionFocusWeights(sectionLayout, viewTop, height);
@@ -247,7 +286,7 @@ export function initRoomExperience() {
         const viewYaw = yaw - reveal * .13;
         // Orbit around the point currently being explored, rather than turning
         // the camera in place and losing the page when selecting a side.
-        const radius = (distance + depth) / zoom;
+        const radius = (distance + depth) / (zoom * (1 + .03 * tourDrift));
         camera.position.set(
           lateral + reveal * Math.max(0, width * .18 - 56) + Math.sin(viewYaw) * Math.cos(pitch) * radius,
           pageHeight / 2 - height / 2 - down - Math.sin(pitch) * radius,
@@ -260,7 +299,7 @@ export function initRoomExperience() {
         // The tour starts close to the portrait, which needs its own background.
         page.classList.toggle('is-spatial', separation > .001 || (tourScroll !== null && !reduced.matches));
         page.style.setProperty('--room-text-depth', String(separation));
-        placeCards();
+        placeCards(); placeArrivals();
         renderer.render(scene, camera); cssRenderer.render(cssScene, camera);
       }
       function resize() {
@@ -294,13 +333,18 @@ export function initRoomExperience() {
       // --- Guided tour -----------------------------------------------------
       const director = createTourDirector({ scenes: TOUR_SCENES, travelTime, manual: reduced.matches, onChange: onTourChange });
       let tourScene = -1;
-      function travelTime(scene) { return (opening && scene.opening) ?? scene.travel ?? tourTravelTime((sceneScroll(scene) - viewScroll()) / height, scene.card); }
-      TOUR_SCENES.filter(({ card }) => card).forEach(({ target }) => {
+      function travelTime(scene) { return (opening && scene.opening) ?? scene.travel ?? Math.max(scene.slowest ?? 0, tourTravelTime((sceneScroll(scene) - viewScroll()) / height, scene.card)); }
+      TOUR_SCENES.filter(({ card }) => card).forEach(({ target, corridor: queued }) => {
         const source = targets.get(target);
         if (!source) return;
         const object = new css3d.CSS3DObject(buildTourCard(source));
         object.visible = false; cssScene.add(object);
-        cards.set(target, { object, source, inward: 0, outward: 0 });
+        const card = { object, source, inward: 0, outward: 0, ahead: 0, seen: 0, side: 0 };
+        if (queued) { object.element.classList.add('tour-card--dated'); card.side = corridor.length % 2 ? -1 : 1; corridor.push(card); }
+        cards.set(target, card);
+      });
+      [['facts', '.metric, .hero-companies'], ['skills', '.stack-group']].forEach(([target, selector]) => {
+        arrivals.set(target, Array.from(targets.get(target)?.querySelectorAll(selector) ?? [], (element) => ({ element, place: 1, seen: 1 })));
       });
       function measureCards() {
         cards.forEach((card) => {
@@ -308,8 +352,12 @@ export function initRoomExperience() {
           for (let node = card.source; node && node !== page; node = node.offsetParent) left += node.offsetLeft || 0;
           const cardWidth = Math.min(width * .88, 680);
           card.object.element.style.width = `${cardWidth}px`;
+          card.object.visible = true;
           Object.assign(card, { left, cardWidth, top: offsetFromPage(card.source), width: card.source.offsetWidth, height: card.source.offsetHeight });
         });
+        // A card only has a height once it has been drawn.
+        cssRenderer.render(cssScene, camera);
+        cards.forEach((card) => { card.cardHeight = card.object.element.offsetHeight; card.object.visible = false; });
       }
       function sceneScroll({ target, card }) {
         const element = targets.get(target);
@@ -330,7 +378,7 @@ export function initRoomExperience() {
       }
       function placeTour() {
         const t = director.progress;
-        let eased = t * t * t * (t * (6 * t - 15) + 10);
+        let eased = brake(t);
         if (director.index > 0) opening = null;
         if (opening) eased = placeOpening(t); else closeUp = 0;
         const mix = (from, to) => from + (to - from) * eased;
@@ -343,7 +391,13 @@ export function initRoomExperience() {
         if (t === 1) tourZooming = false;
         // One leaves before the next arrives, or their texts would mix.
         const arriving = tourFrom.float ? Math.max(0, (eased - .22) / .78) : eased;
+        placeCorridor(eased, arriving);
+        placeStaged(t, eased);
+        const rest = director.rest;
+        // Starts from standstill, then goes on at a steady pace.
+        tourDrift = t < 1 ? tourFrom.drift * (1 - eased) : rest * rest / (rest + .2) * 1.2;
         cards.forEach((card, target) => {
+          if (card.side) return;
           const from = tourFrom.cards.get(target);
           const current = director.scene.card && director.scene.target === target;
           if (current) {
@@ -363,6 +417,50 @@ export function initRoomExperience() {
         if (barIndex !== director.index && t > .4) syncTourBar();
         render();
       }
+      function placeCorridor(eased, arriving) {
+        const mix = (from, to, t) => from + (to - from) * t;
+        const names = TOUR_SCENES.filter((scene) => scene.corridor).map(({ target }) => target);
+        const now = names.indexOf(director.scene.target), passed = director.index > TOUR_SCENES.findIndex((scene) => scene.corridor);
+        if (now >= 0) {
+          const active = corridor[now], free = height - 2 * frontCentre();
+          const shift = Math.min(25 * Math.min(2, corridor.length - 1 - now), Math.max(0, (free - active.cardHeight) / 2 - 14));
+          // Nobody in sight yet: nothing to carry over from the last scene.
+          const fresh = !corridor.some((card) => tourFrom.cards.get(card).seen);
+          corridorTop = mix(fresh ? active.cardHeight / 2 : tourFrom.top, active.cardHeight / 2, arriving);
+          corridorShift = mix(fresh ? shift : tourFrom.shift, shift, arriving);
+        }
+        corridor.forEach((card, place) => {
+          const from = tourFrom.cards.get(card);
+          if (now < 0) {
+            if (!from.seen) return;
+            if (passed && from.ahead < .5) card.ahead = mix(from.ahead, -1, Math.min(1, eased * 1.8));
+            else { card.ahead = from.ahead + 2 * eased; card.seen = from.seen * (1 - Math.min(1, eased * 1.8)); }
+            if (eased === 1) card.ahead = card.seen = 0;
+            return;
+          }
+          const ahead = Math.max(-1, place - now);
+          // Out of sight, a card waits behind the camera or down the corridor.
+          const start = from.seen ? from.ahead : ahead < 0 ? -1 : tourFrom.index > director.index ? place - now - 1 : place - now + 2.5;
+          card.ahead = mix(start, ahead, ahead < 0 ? Math.min(1, eased * 1.8) : arriving);
+          card.seen = mix(from.seen, reduced.matches && ahead > 0 ? 0 : 1, Math.min(1, arriving * 2.5));
+          if (ahead < 0 && !from.seen) card.seen = 0;
+        });
+      }
+      function placeStaged(t, eased) {
+        arrivals.forEach((items, target) => items.forEach((item, i) => {
+          const from = tourFrom.staged.get(item);
+          if (director.scene.target !== target) {
+            const back = Math.min(1, eased * 2);
+            item.place = from.place + (1 - from.place) * back; item.seen = from.seen + (1 - from.seen) * back;
+            return;
+          }
+          // Out of the way first, and back one by one.
+          const delay = .24 / Math.max(1, items.length - 1) * i;
+          const arrived = Math.max(0, Math.min(1, (t - .42 - delay) / .34));
+          if (t < .2) { item.place = from.place; item.seen = from.seen * (1 - t / .2); }
+          else { item.place = 1 - (1 - arrived) ** 3; item.seen = Math.max(0, Math.min(1, arrived * 1.6 - .3)); }
+        }));
+      }
       function tourLoop(now) {
         // A hidden tab delivers no frames: cap the gap so the tour goes on from
         // where it was instead of jumping ahead.
@@ -376,8 +474,10 @@ export function initRoomExperience() {
       // Give the page its full contrast back once the tour lets go of it.
       function releaseDim(now) {
         const step = reduced.matches ? 1 : Math.min(100, now - tourTime) / 400; tourTime = now;
-        tourDim = Math.max(0, tourDim - step); tourFloat = Math.max(0, tourFloat - step); tourPush = Math.max(0, tourPush - step);
+        tourDim = Math.max(0, tourDim - step); tourFloat = Math.max(0, tourFloat - step); tourPush = Math.max(0, tourPush - step); tourDrift = Math.max(0, tourDrift - step);
+        arrivals.forEach((items) => items.forEach((item) => { item.place = Math.min(1, item.place + step); item.seen = Math.min(1, item.seen + step); }));
         cards.forEach((card) => {
+          if (card.side) { card.seen = Math.max(0, card.seen - step); if (!card.seen) card.ahead = 0; return; }
           if (card.outward) card.outward = Math.min(1, card.outward + step);
           else card.inward = Math.max(0, card.inward - step);
           if (card.outward === 1) card.inward = card.outward = 0;
@@ -388,7 +488,8 @@ export function initRoomExperience() {
           if (Math.abs(zoom - 1) < .01) { zoom = 1; closeUp = 0; pan.set(0, 0, 0); tourZooming = false; }
         }
         render();
-        if (tourDim || tourFloat || tourPush || tourZooming || Array.from(cards.values()).some(({ inward }) => inward)) tourFrame = requestAnimationFrame(releaseDim);
+        if (tourDim || tourFloat || tourPush || tourDrift || tourZooming || Array.from(cards.values()).some(({ inward, seen }) => inward || seen)
+          || Array.from(arrivals.values()).flat().some(({ place, seen }) => place < 1 || seen < 1)) tourFrame = requestAnimationFrame(releaseDim);
       }
       function onTourChange() {
         cancelAnimationFrame(tourFrame);
@@ -402,14 +503,17 @@ export function initRoomExperience() {
           if (tourScene !== director.index) {
             tourScene = director.index;
             tourFrom = { scroll: viewScroll(), yaw, pitch, zoom, pan: pan.clone(), dim: tourDim, float: tourFloat, push: tourPush,
-              cards: new Map(Array.from(cards, ([target, { inward, outward }]) => [target, { inward, outward }])) };
+              index: lastScene, drift: tourDrift, top: corridorTop, shift: corridorShift,
+              staged: new Map(Array.from(arrivals.values()).flat().map((item) => [item, { place: item.place, seen: item.seen }])),
+              cards: new Map(Array.from(cards).flatMap(([target, card]) => [[target, { ...card }], [card, { ...card }]])) };
+            lastScene = director.index;
           }
           placeTour();
           if (state === 'playing') { tourTime = performance.now(); tourFrame = requestAnimationFrame(tourLoop); }
         }
         syncTourBar();
       }
-      let barIndex = 0, opening = null;
+      let lastScene = -1, barIndex = 0, opening = null;
       function syncTourBar() {
         const { state, index, manual } = director;
         if (director.progress > .4 || index === 0) barIndex = index;
@@ -440,7 +544,7 @@ export function initRoomExperience() {
       function prepareOpening() {
         const photo = Array.from(cover?.querySelectorAll('.hero-photo') ?? []).find((element) => element.offsetWidth);
         const moved = viewScroll() > 1 || zoom !== 1 || yaw || pitch;
-        tourDim = tourFloat = tourPush = 0;
+        tourDim = tourFloat = tourPush = tourDrift = 0;
         onReset();
         // Only a jump from elsewhere in the room needs softening.
         stage.classList.remove('is-arriving');
