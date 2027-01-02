@@ -115,7 +115,7 @@ export function initRoomExperience() {
       // `tourDim` is how much the tour darkens the rest of the page, `tourFloat`
       // how much a floating card has taken over from it, and `tourPush` how far
       // the camera has gone through the cover.
-      let tourDim = 0, tourFloat = 0, tourPush = 0, tourZooming = false;
+      let tourDim = 0, tourFloat = 0, tourPush = 0, tourZooming = false, closeUp = 0;
       const cards = new Map();
       let tourScroll = null, tourFrom = null, tourFrame = 0, tourTime = 0;
       const viewScroll = () => tourScroll ?? room.scrollTop;
@@ -163,8 +163,8 @@ export function initRoomExperience() {
           setFade(cover, fade);
           cover.style.visibility = fade < .01 ? 'hidden' : '';
           // The header goes first: the photo passes in front of it and, once
-          // transparent, would show it again.
-          const header = Math.max(0, 1 - tourPush * 8);
+          // transparent, would show it again. Near the face it would be cut off.
+          const header = Math.max(0, 1 - tourPush * 8 - closeUp * 1.6);
           navCopy.style.opacity = header < 1 ? header.toFixed(2) : '';
           navCopy.style.visibility = header < .01 ? 'hidden' : '';
           cover.style.transform = tourPush ? `translateZ(${(tourPush * camera.position.z * .7).toFixed(1)}px)` : '';
@@ -294,7 +294,7 @@ export function initRoomExperience() {
       // --- Guided tour -----------------------------------------------------
       const director = createTourDirector({ scenes: TOUR_SCENES, travelTime, manual: reduced.matches, onChange: onTourChange });
       let tourScene = -1;
-      function travelTime(scene) { return scene.travel ?? tourTravelTime((sceneScroll(scene) - viewScroll()) / height, scene.card); }
+      function travelTime(scene) { return (opening && scene.opening) ?? scene.travel ?? tourTravelTime((sceneScroll(scene) - viewScroll()) / height, scene.card); }
       TOUR_SCENES.filter(({ card }) => card).forEach(({ target }) => {
         const source = targets.get(target);
         if (!source) return;
@@ -329,7 +329,10 @@ export function initRoomExperience() {
         return intro + Math.max(0, viewTop);
       }
       function placeTour() {
-        const t = director.progress, eased = t * t * t * (t * (6 * t - 15) + 10);
+        const t = director.progress;
+        let eased = t * t * t * (t * (6 * t - 15) + 10);
+        if (director.index > 0) opening = null;
+        if (opening) eased = placeOpening(t); else closeUp = 0;
         const mix = (from, to) => from + (to - from) * eased;
         // Leaving the cover, the camera goes through it before it goes down.
         const late = Math.max(0, (t - .3) / .7), down = late * late * (3 - 2 * late);
@@ -351,10 +354,10 @@ export function initRoomExperience() {
             if (eased === 1) card.inward = card.outward = 0;
           }
         });
-        yaw = mix(tourFrom.yaw, 0); pitch = mix(tourFrom.pitch, 0); zoom = mix(tourFrom.zoom, 1);
+        yaw = mix(tourFrom.yaw, 0); pitch = mix(tourFrom.pitch, 0);
+        if (!opening) { zoom = mix(tourFrom.zoom, 1); pan.copy(tourFrom.pan).multiplyScalar(1 - eased); }
         // The cover introduces the whole page, so nothing is dimmed there.
         tourDim = mix(tourFrom.dim, director.index > 0 ? 1 : 0);
-        pan.copy(tourFrom.pan).multiplyScalar(1 - eased);
         room.scrollTop = tourScroll;
         // The text changes with the picture, not before the camera has moved.
         if (barIndex !== director.index && t > .4) syncTourBar();
@@ -381,7 +384,8 @@ export function initRoomExperience() {
         });
         if (tourZooming) {
           zoom += (1 - zoom) * step; pan.multiplyScalar(1 - step);
-          if (Math.abs(zoom - 1) < .01) { zoom = 1; pan.set(0, 0, 0); tourZooming = false; }
+          closeUp *= 1 - step;
+          if (Math.abs(zoom - 1) < .01) { zoom = 1; closeUp = 0; pan.set(0, 0, 0); tourZooming = false; }
         }
         render();
         if (tourDim || tourFloat || tourPush || tourZooming || Array.from(cards.values()).some(({ inward }) => inward)) tourFrame = requestAnimationFrame(releaseDim);
@@ -390,7 +394,7 @@ export function initRoomExperience() {
         cancelAnimationFrame(tourFrame);
         const { state } = director;
         if (state === 'free' || state === 'finished') {
-          tourScroll = null; tourScene = -1;
+          tourScroll = null; tourScene = -1; opening = null;
           tourTime = performance.now(); tourFrame = requestAnimationFrame(releaseDim);
         }
         else {
@@ -405,7 +409,7 @@ export function initRoomExperience() {
         }
         syncTourBar();
       }
-      let barIndex = 0;
+      let barIndex = 0, opening = null;
       function syncTourBar() {
         const { state, index, manual } = director;
         if (director.progress > .4 || index === 0) barIndex = index;
@@ -431,16 +435,31 @@ export function initRoomExperience() {
         else if (tourPrevious.hidden && document.activeElement === tourPrevious) tourPlay.focus({ preventScroll: true });
         else if (tourExit.hidden && document.activeElement === tourExit) tourPlay.focus({ preventScroll: true });
       }
-      // Begin close to the face, at the top of the page; the trip to the first
-      // scene then pulls the camera back until the whole cover is in view.
-      function startCloseUp() {
+      // Begin on the cover exactly as the page shows it, approach the face and
+      // then pull back into the room; see placeOpening().
+      function prepareOpening() {
         const photo = Array.from(cover?.querySelectorAll('.hero-photo') ?? []).find((element) => element.offsetWidth);
-        if (!photo) return;
+        const moved = viewScroll() > 1 || zoom !== 1 || yaw || pitch;
+        tourDim = tourFloat = tourPush = 0;
         onReset();
+        // Only a jump from elsewhere in the room needs softening.
+        stage.classList.remove('is-arriving');
+        if (moved) { void stage.offsetWidth; stage.classList.add('is-arriving'); }
+        if (!photo) return;
         const face = facePosition(photo);
-        zoom = width <= 720 ? 2.6 : 2.2; tourZooming = true;
-        pan.set(face.x - width / 2, height / 2 - face.y, 0);
-        stage.classList.remove('is-arriving'); void stage.offsetWidth; stage.classList.add('is-arriving');
+        opening = { x: face.x - width / 2, y: height / 2 - face.y, zoom: width <= 720 ? 1.9 : 1.7 };
+      }
+      // Returns how far the pull back has gone, 0..1.
+      function placeOpening(t) {
+        const ease = (value) => { const v = Math.max(0, Math.min(1, value)); return v * v * v * (v * (6 * v - 15) + 10); };
+        // A short rest on the face separates the way in from the way out.
+        const back = ease((t - .5) / .5), close = ease(t / .44) * (1 - back);
+        zoom = opening.zoom ** close;
+        // Keeps the face on a straight line to the centre while it grows.
+        const reach = 1 - (1 - close) / zoom;
+        pan.set(opening.x * reach, opening.y * reach, 0);
+        tourZooming = close > 0; closeUp = close;
+        return back;
       }
       // The same framing as `object-fit: cover`, for the face in the photo.
       function facePosition(photo) {
@@ -457,7 +476,7 @@ export function initRoomExperience() {
       function startTour() {
         // Replaying starts over from the cover instead of rewinding the page.
         if (director.state === 'finished') onReset();
-        if (!reduced.matches) startCloseUp();
+        if (!reduced.matches) prepareOpening();
         tourScene = -1; director.start();
       }
       const onTourPlay = () => {

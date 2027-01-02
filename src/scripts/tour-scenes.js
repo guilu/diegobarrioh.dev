@@ -3,11 +3,12 @@
 // `target` is the id of a real element of the home page. With `card`, a short
 // version of that element leaves the page and comes to the foreground: title,
 // one sentence and technologies. Without it, the camera frames the element.
+// `opening` is the travel time when the tour starts: to the face and back.
 // `chapter` groups scenes in the progress marks, and `caption` is the text
 // below; both are keys of `home.tour` in i18n. `hold` is how long the tour
 // stays there, in milliseconds: it has to be enough to read the card.
 export const TOUR_SCENES = [
-  { target: "home", chapter: "intro", caption: "intro", travel: 3600, hold: 3200 },
+  { target: "home", chapter: "intro", caption: "intro", travel: 3600, opening: 5400, hold: 3200 },
   { target: "facts", chapter: "facts", caption: "facts", travel: 3200, hold: 3800 },
   { target: "experience-1", card: true, chapter: "experience", caption: "experience", hold: 4200 },
   { target: "experience-2", card: true, chapter: "experience", caption: "experience", hold: 3600 },
